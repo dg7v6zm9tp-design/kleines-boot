@@ -4,6 +4,8 @@ Ein gemütliches Incremental Game im Browser. Du steuerst ein kleines Segelboot,
 
 ## Spielen
 
+**Hier geht es los:** https://dg7v6zm9tp-design.github.io/kleines-boot/
+
 - **Handy:** Joystick unten auf dem Bildschirm
 - **Computer:** Joystick, WASD oder Pfeiltasten, Leertaste für die Böe
 
