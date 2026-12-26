@@ -6,10 +6,10 @@ Ein gemütliches Incremental Game im Browser. Du steuerst ein kleines Segelboot,
 
 **Hier geht es los:** https://dg7v6zm9tp-design.github.io/kleines-boot/
 
-- **Handy:** Joystick unten auf dem Bildschirm
+- **Handy:** Joystick unten in der Mitte
 - **Computer:** Joystick, WASD oder Pfeiltasten, Leertaste für die Böe
 
-Der Spielstand liegt im Browser auf deinem Gerät. Wer die Browserdaten löscht, löscht auch den Spielstand.
+Es gibt drei Plätze für Spielstände. Sie liegen im Browser auf deinem Gerät. Wer die Browserdaten löscht, löscht auch die Spielstände.
 
 ## Technik
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kleines Boot</title>
-<meta name="description" content="Gemütliches Incremental Game auf Deutsch: Man steuert ein kleines Segelboot durch kurze Ausfahrten, sammelt Treibgut, angelt, taucht mit dem U-Boot, freundet sich mit Meereswesen an, erfüllt Aufträge, baut ein Hafendorf aus und füllt Fischalbum und Aquarium. Der riesige Skillbaum mit über 400 Skills besteht aus drei Seekarten, die sich Stück für Stück aufdecken. Dazu Regatta, tägliche Fahrt, endloses Meer und eine eigene Insel zum Gestalten. Gesteuert wird mit einem Joystick am unteren Bildschirmrand.">
+<meta name="description" content="Gemütliches Incremental Game auf Deutsch: Man steuert ein kleines Segelboot durch kurze Ausfahrten, sammelt Treibgut, angelt, taucht mit dem U-Boot, freundet sich mit Meereswesen an, erfüllt Aufträge, baut ein Hafendorf aus und füllt Fischalbum und Aquarium. Der riesige Skillbaum mit über 400 Skills besteht aus drei Seekarten, die sich Stück für Stück aufdecken. Dazu Regatta, tägliche Fahrt, endloses Meer und eine eigene Insel zum Gestalten. Gesteuert wird mit einem Joystick unten in der Mitte, gespeichert auf drei Plätzen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#3f9e98">
 <link rel="icon" href="icon/favicon-32.png" sizes="32x32" type="image/png">
@@ -21,8 +21,7 @@
 <section id="titel">
   <h1>Kleines Boot</h1>
   <p>Fahr hinaus, sammle, was das Meer dir schenkt, und zeichne damit eine Seekarte, die noch niemand kennt.</p>
-  <button id="los" class="haupt">Ablegen</button>
-  <p class="klein" id="steuer"></p>
+  <div id="start"><p class="klein" id="steuer"></p><div id="plaetze" role="group" aria-label="Spielstand wählen"></div><button id="los" class="haupt">Ablegen</button></div>
 </section>
 
 <section id="hud" aria-hidden="true">
@@ -84,7 +83,7 @@
   <div id="blatt"></div>
   <div id="fuss">
   <div class="reihe"><button id="ton"></button><button id="neu">Von vorn beginnen</button></div>
-  <p id="neufrage" hidden>Wirklich alles löschen? Karten, Dorf, Album, Vorräte, Briefe und deine Insel sind dann weg. <button id="neuja">Ja, alles löschen</button> <button id="neunein">Nein, behalten</button></p>
+  <p id="neufrage" hidden>Stand <span id="neunr"></span> wirklich löschen? Karten, Dorf, Album, Vorräte, Briefe und deine Insel sind dann weg. Die anderen Stände bleiben. <span class="reihe"><button id="neuja">Ja, alles löschen</button> <button id="neunein">Nein, behalten</button></span></p>
   </div>
   <button id="buchzu" class="haupt">Schließen</button>
 </section>

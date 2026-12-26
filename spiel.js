@@ -3,26 +3,32 @@
   const $ = i => document.getElementById(i), svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
   const ding = r => `<span class="ding" style="color:${RESF[r]}">${svg(r)}</span>`;
   const NULL = () => ({ w: 0, f: 0, p: 0, a: 0, s: 0, l: 0, d: 0 }), TEILE0 = () => ({ rumpf: 'rot', segel: 'streifen', wimpel: 'kein', figur: 'keine' });
-  const OPT0 = () => ({ musik: 70, klang: 70, zahlen: 'summe', stock: 'mitte' }), TAG0 = () => ({ am: '', n: 0, m: 0, v: 0, tage: 0, gold: 0, best: {}, letzte: [] }), WEIT0 = () => ({ x: 0, y: 0, rekord: 0, da: '', zahl: 0, arten: [], letzte: [] });
-  const NAME = 'kleines-boot', leerS = gen => ({ v: 1, gen, zeit: 0, fahrten: 0, res: NULL(), ges: NULL(), lv: { hafen: 1 }, see: 0, briefe: [], neu: [], ton: true, rekord: 0, ort: 'hafen', ende: 0,
+  const OPT0 = () => ({ musik: 70, klang: 70, zahlen: 'summe' }), TAG0 = () => ({ am: '', n: 0, m: 0, v: 0, tage: 0, gold: 0, best: {}, letzte: [] }), WEIT0 = () => ({ x: 0, y: 0, rekord: 0, da: '', zahl: 0, arten: [], letzte: [] });
+  const leerS = gen => ({ v: 1, gen, zeit: 0, fahrten: 0, res: NULL(), ges: NULL(), lv: { hafen: 1 }, see: 0, briefe: [], neu: [], ton: true, rekord: 0, ort: 'hafen', ende: 0,
     ort2: 'ida', karte: 1, ende2: 0, album: {}, bau: {}, crew: ['krabbe'], taler: 0, auftr: [], aufN: 0, schnitt: {}, flut: 0, fluten: 0, strand: false, saison: 1, saisonN: 0, tauchN: 0,
     ort3: 'tiefe', ende3: 0, luke: 0, edda: 0, rek: {}, wesen: {}, med: {}, best: {}, kurios: [], teile: TEILE0(), gekauft: [], still: [], eink: {}, faenge: 0,
     opt: OPT0(), insel: '', tagf: TAG0(), weit: WEIT0() });
   const gueltig = d => d && d.v === 1 && d.lv && d.res;
   let neuSteuer = false; const ganz = d => { if (!d.opt && d.fahrten) neuSteuer = true; const s = Object.assign(leerS(1), JSON.parse(JSON.stringify(d))); s.res = Object.assign(NULL(), s.res); s.ges = Object.assign(NULL(), s.ges); s.lv.hafen = 1; if (s.lv.leucht) s.lv.ida = 1; if (s.lv.morgen) s.lv.tiefe = 1; s.teile = Object.assign(TEILE0(), s.teile); s.opt = Object.assign(OPT0(), s.opt); s.tagf = Object.assign(TAG0(), s.tagf); s.weit = Object.assign(WEIT0(), s.weit); return s; }; // Ältere Spielstände bekommen die neuen Felder dazu
   const neuer = (a, b) => a.gen !== b.gen ? a.gen > b.gen : a.zeit > b.zeit;
-  let S = leerS(1), W = null, bild = 'titel', halt = false, wahlK = null, werteC = werte(S.lv), wolke = null, wolkeT = 0, wartend = null;
+  let S = leerS(1), W = null, bild = 'titel', halt = false, wahlK = null, werteC = werte(S.lv), wartend = null;
   const seeAuf = i => !SEEN[i].fl || werteC.fl[SEEN[i].fl];
 
-  // --- Speichern: im Browser, und wenn möglich zusätzlich im Konto
-  function lokal() { try { return JSON.parse(localStorage.getItem(NAME)); } catch { return null; } }
-  function sichern(sofort) { try { localStorage.setItem(NAME, JSON.stringify(S)); } catch { } if (wolke) { clearTimeout(wolkeT); wolkeT = setTimeout(async () => { try { await wolke.set(JSON.parse(JSON.stringify(S))); } catch { } }, sofort ? 0 : 1500); } }
+  // --- Speichern: drei Plätze im Browser, und wenn möglich zusätzlich im Konto. Platz 1 heißt wie früher, damit alte Stände bleiben.
+  const PLAETZE = [1, 2, 3], NAME = n => n === 1 ? 'kleines-boot' : `kleines-boot-${n}`, MERK = 'kleines-boot-platz', NOTIZ = {}, WOLKE = {}, wolkeT = {}; let platz = 1;
+  function lokal(n = platz) { let t = null; try { t = localStorage.getItem(NAME(n)); } catch { } try { return JSON.parse(t || NOTIZ[n] || 'null'); } catch { return null; } }
+  function ablage(n, s) { NOTIZ[n] = JSON.stringify(s); try { localStorage.setItem(NAME(n), NOTIZ[n]); } catch { } }
+  function merke(n) { platz = n; try { localStorage.setItem(MERK, n); } catch { } }
+  function sichern(sofort) { const n = platz, s = S; ablage(n, s); if (!WOLKE[n]) return; clearTimeout(wolkeT[n]); wolkeT[n] = setTimeout(async () => { try { await WOLKE[n].set(JSON.parse(JSON.stringify(n === platz ? S : s))); } catch { } }, sofort ? 0 : 1500); }
   function uebernimm(d) { S = ganz(d); wendeAn(); inselLaden(); neuRechnen(); Plan.start(S, waehle); vorrat(); if (bild === 'titel') { W = losfahren(titelSee()); titelText(); } if (bild === 'karte') { waehle(null); } }
   async function konto() {
     try {
       if (!window.claude || !claude.use) return; const [db, u] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !u) return; const id = await u.id(); if (!id) return;
-      const doc = db.doc(`data/users/${id}/stand`), sn = await doc.get(); const d = sn.exists ? sn.data() : null; if (!sn.exists && sn.metadata && sn.metadata.fromCache) return;
-      wolke = doc; if (gueltig(d) && neuer(d, S)) { if (bild === 'fahrt') wartend = ganz(d); else uebernimm(d); } else if (S.fahrten) sichern();
+      await Promise.all(PLAETZE.map(async n => { try {
+        const doc = db.doc(`data/users/${id}/stand${n > 1 ? n : ''}`), sn = await doc.get(), d = sn.exists ? sn.data() : null; if (!sn.exists && sn.metadata && sn.metadata.fromCache) return; WOLKE[n] = doc;
+        if (n === platz) { if (gueltig(d) && neuer(d, S)) { if (bild === 'fahrt') wartend = ganz(d); else uebernimm(d); } else if (S.fahrten) sichern(); return; }
+        const l = lokal(n); if (gueltig(d) && (!gueltig(l) || neuer(d, l))) ablage(n, d); else if (gueltig(l) && (gueltig(d) ? neuer(l, d) : l.fahrten)) await doc.set(l);
+      } catch { } })); if (bild === 'titel') platzBild();
     } catch { }
   }
   const neuRechnen = () => { werteC = werte(S.lv, { briefe: S.briefe.length, bau: S.bau, crew: S.crew, arten: Object.keys(S.album).length, seiten: seiten(S.album), flut: S.flut, medal: medSumme(S.med), pracht: pracht(S.rek), kurios: S.kurios, wesen: S.wesen }); };
@@ -74,7 +80,16 @@
   function zeig(b) { bild = b; document.body.dataset.bild = b; if (b === 'karte') Plan.groesse(); }
   const tafel = (id, an) => $(id).classList.toggle('an', an);
   const finger = matchMedia('(pointer: coarse)').matches;
-  function titelText() { $('los').textContent = S.fahrten ? 'Weiter' : 'Ablegen'; $('steuer').textContent = finger ? 'Unten liegt dein Joystick. Zieh ihn dorthin, wo du hinwillst.' : 'Steuere mit dem Joystick unten, mit WASD oder mit den Pfeiltasten.'; }
+  function platzBild() {
+    $('plaetze').innerHTML = PLAETZE.map(n => { const d = n === platz ? S : lokal(n), da = gueltig(d) && d.fahrten; return `<button data-platz="${n}" aria-pressed="${n === platz}"${da ? '' : ' class="leer"'}><canvas aria-hidden="true"></canvas><b>Stand ${n}</b><span>${da ? d.fahrten === 1 ? '1 Fahrt' : zahl(d.fahrten) + ' Fahrten' : 'Leer'}</span></button>`; }).join('');
+    PLAETZE.forEach((n, i) => { const d = n === platz ? S : lokal(n); if (gueltig(d) && d.fahrten) Neu.bildnis($('plaetze').children[i].firstChild, 'boot', '', Object.assign(TEILE0(), d.teile)); });
+  }
+  function platzWahl(n) { // Wechselt nur auf dem Titel, dort läuft keine Fahrt
+    if (n === platz || bild !== 'titel') return; if (S.fahrten) sichern(true); const { ton, opt } = S, d = lokal(n); merke(n); wartend = null; flutFrage = false; FILTER.clear(); $('suchfeld').value = '';
+    uebernimm(gueltig(d) ? d : { ...leerS(1), ton, opt: { ...opt } }); if (S.ton) tonAn(); else if (ac) ac.suspend(); zupf(stufe(4 + n * 2), .1, .5);
+  }
+  function zumTitel() { tafel('buch', false); tafel('abend', false); W = losfahren(titelSee()); zeig('titel'); titelText(); }
+  function titelText() { platzBild(); $('titel').classList.toggle('alt', !!S.fahrten); $('los').textContent = S.fahrten ? 'Weiter' : 'Ablegen'; $('steuer').textContent = finger ? 'Unten liegt dein Joystick. Zieh ihn dorthin, wo du hinwillst.' : 'Steuere mit dem Joystick unten, mit WASD oder mit den Pfeiltasten.'; }
 
   // --- Ausfahrt
   const HIN = [], T0 = { gold: 'Die Goldene Stunde beginnt!', nacht: 'Die Nacht bricht an. Sammle die Sterne.', regen: 'Ein Schauer zieht durch. Die Fische beißen!', bogen: 'Ein Regenbogen steht auf dem Wasser. Fahr hindurch!', wal: 'Ein Wal ist in der Nähe. Begleite ihn!', post: 'Irgendwo treibt eine Flaschenpost.', route: 'Alle Inseln besucht: 10 Sekunden alles doppelt!', tee: '', fest: 'Alle Zettel erledigt! Das Dorf feiert, alles zählt doppelt.', zug: 'Wildgänse! Fahr unter ihnen mit.', auftauchen: '', handel: '<b>Kapitänin Zimt</b> kreuzt auf. Leg längsseits an!', wesen: 'Etwas Großes ist in der Nähe. <b>Fahr langsam heran.</b>', scheu: 'Zu schnell, es ist abgetaucht. Es kommt gleich wieder.', druck: 'Tiefer geht es erst mit dickerer Hülle.' };
@@ -162,21 +177,17 @@
 
   // --- Eingabe
   const see = $('see'), taste = { x: 0, y: 0, boe: false, tipp: false }, T = new Set();
-  // Der Joystick liegt immer unten. Ein Griff daneben, aber noch im unteren Streifen, holt ihn unter den Daumen.
-  const stock = { x: 0, y: 0, id: null, cx: 0, cy: 0, rx: 0, ry: 0 }, WEGR = 44, RINGR = 66, ringE = $('ring'), knauf = $('knauf'); let probe = null;
+  // Der Joystick liegt starr unten in der Mitte. Nur der Knauf bewegt sich.
+  const stock = { x: 0, y: 0, id: null, cx: 0, cy: 0 }, WEGR = 44, ringE = $('ring'), knauf = $('knauf'); let probe = null;
   const knaufBild = (x, y) => { knauf.style.transform = x || y ? `translate(${(x * WEGR).toFixed(1)}px,${(y * WEGR).toFixed(1)}px)` : ''; };
-  function stockLos() { stock.id = null; stock.x = stock.y = 0; ringE.style.transform = ''; knaufBild(0, 0); $('stock').classList.remove('an'); }
-  function stockZieh(px, py) {
-    let dx = px - stock.cx, dy = py - stock.cy, d = Math.hypot(dx, dy); const weit = WEGR * 1.8;
-    if (d > weit) { const q = $('stock').getBoundingClientRect(); stock.cx = klem(px - dx / d * weit, RINGR + 4, innerWidth - RINGR - 4); stock.cy = klem(py - dy / d * weit, q.top + RINGR - 20, q.bottom - RINGR - 4); dx = px - stock.cx; dy = py - stock.cy; d = Math.hypot(dx, dy); }
-    ringE.style.transform = `translate(${(stock.cx - stock.rx).toFixed(1)}px,${(stock.cy - stock.ry).toFixed(1)}px)`; const m = klem((d / WEGR - .14) / .8, 0, 1); stock.x = d ? dx / d * m : 0; stock.y = d ? dy / d * m : 0; const k = Math.min(1, d / WEGR); knaufBild(d ? dx / d * k : 0, d ? dy / d * k : 0);
-  }
-  $('stock').addEventListener('pointerdown', e => {
-    if (e.button > 0) return; e.preventDefault(); if (bild === 'fahrt') { tonAn(); taste.tipp = true; } if (stock.id !== null || halt) return; stockLos(); stock.id = e.pointerId; try { $('stock').setPointerCapture(e.pointerId); } catch { }
-    const r = ringE.getBoundingClientRect(), q = $('stock').getBoundingClientRect(); stock.rx = stock.cx = r.left + r.width / 2; stock.ry = stock.cy = r.top + r.height / 2; if (Math.hypot(e.clientX - stock.cx, e.clientY - stock.cy) > RINGR + 6) { stock.cx = klem(e.clientX, RINGR + 4, innerWidth - RINGR - 4); stock.cy = klem(e.clientY, q.top + RINGR - 20, q.bottom - RINGR - 4); } $('stock').classList.add('an'); stockZieh(e.clientX, e.clientY);
+  function stockLos() { stock.id = null; stock.x = stock.y = 0; knaufBild(0, 0); $('stock').classList.remove('an'); }
+  function stockZieh(px, py) { const dx = px - stock.cx, dy = py - stock.cy, d = Math.hypot(dx, dy) || 1, m = klem((d / WEGR - .14) / .8, 0, 1), k = Math.min(1, d / WEGR); stock.x = dx / d * m; stock.y = dy / d * m; knaufBild(dx / d * k, dy / d * k); }
+  ringE.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; e.preventDefault(); if (bild === 'fahrt') { tonAn(); taste.tipp = true; } if (stock.id !== null || halt) return; stock.id = e.pointerId; try { ringE.setPointerCapture(e.pointerId); } catch { }
+    const r = ringE.getBoundingClientRect(); stock.cx = r.left + r.width / 2; stock.cy = r.top + r.height / 2; $('stock').classList.add('an'); stockZieh(e.clientX, e.clientY);
   });
-  $('stock').addEventListener('pointermove', e => { if (e.pointerId === stock.id) stockZieh(e.clientX, e.clientY); });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('stock').addEventListener(t, e => { if (e.pointerId === stock.id) stockLos(); });
+  ringE.addEventListener('pointermove', e => { if (e.pointerId === stock.id) stockZieh(e.clientX, e.clientY); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) ringE.addEventListener(t, e => { if (e.pointerId === stock.id) stockLos(); });
   see.addEventListener('pointerdown', e => { if (bild === 'aqua') aquaTipp(e); else if (bild === 'insel') { see.setPointerCapture(e.pointerId); Insel.ab(e.pointerId, e.clientX, e.clientY); } else if (bild === 'fahrt') { tonAn(); taste.tipp = true; } });
   see.addEventListener('pointermove', e => { if (bild === 'insel') Insel.zieh(e.pointerId, e.clientX, e.clientY); });
   for (const t of ['pointerup', 'pointercancel']) see.addEventListener(t, e => { if (bild === 'insel') Insel.hoch(e.pointerId); });
@@ -194,7 +205,7 @@
     if (bild === 'karte' && e.key === '/') { sucheAuf(); e.preventDefault(); }
   });
   addEventListener('keyup', e => T.delete(e.code)); addEventListener('blur', () => { T.clear(); stockLos(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (bild === 'fahrt' && !W.fertig && !laden) { pause(true); if (W.weit) abholen(); } if (bild === 'insel') inselSichern(true); if (ac) ac.suspend(); } else { if (ac && S.ton) ac.resume(); if (wolke) konto(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (bild === 'fahrt' && !W.fertig && !laden) { pause(true); if (W.weit) abholen(); } if (bild === 'insel') inselSichern(true); if (ac) ac.suspend(); } else { if (ac && S.ton) ac.resume(); if (WOLKE[platz]) konto(); } });
   function lenken() {
     let x = 0, y = 0; for (const t of T) { x += RICHT[t][0]; y += RICHT[t][1]; } if (x || y) { const d = Math.hypot(x, y); return { x: x / d, y: y / d }; }
 if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = probe.y - by; const d = Math.hypot(x, y), m = klem((d - 16) / 79, 0, 1); return { x: x / (d || 1) * m, y: y / (d || 1) * m }; } // Nur für die Testfahrten
@@ -321,7 +332,7 @@ if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = pro
       return `<div class="heute">${medSvg(m)}<div><p class="ort">${datumText(am)}, ${SEEN[r.was === 'scholle' ? 2 : r.saat % 5].name}</p><h3>${r.name}</h3><p>${r.text}</p><p class="ort">${r.ziel.map((z, i) => `<span class="${i < m ? 'ok' : ''}">${MEDN[i]} ${z}</span>`).join(' · ')} ${r.eh}</p><p>${h ? `Dein Bestes heute: <b>${zahl(f.n)} ${r.eh}</b> nach ${f.v === 1 ? 'einem Versuch' : f.v + ' Versuchen'}.` : alt ? `Diese Aufgabe kennst du schon. Dein Rekord: <b>${zahl(alt)} ${r.eh}</b>.` : 'Heute warst du noch nicht draußen.'}</p></div></div><div class="reihe links"><button class="haupt" data-los="tag">${h ? 'Noch ein Versuch' : 'Losfahren'}</button></div><p class="ort">Dafür bekommst du ein Leihboot, deine Skills zählen hier nicht. Die Ladung bleibt an Bord${werteC.fl.auftrag ? ', aber jede neue Medaille des Tages bringt 2 Taler' : ''}.</p>` + (f.letzte.length ? `<h3>Deine letzten Tage</h3><p>${f.tage === 1 ? 'Ein Tag' : f.tage + ' Tage'} auf See, ${f.gold === 1 ? 'eine Goldmedaille' : f.gold + ' Goldmedaillen'}.</p><ul class="tage">${f.letzte.map(q => `<li>${medSvg(q.m)}<span>${datumText(q.am)}</span><b>${q.name}</b><em>${zahl(q.n)} ${q.eh}</em></li>`).join('')}</ul>` : '');
     },
     weit: () => { const w = S.weit, n = w.arten.length, mk = d => meilen(d).replace(' Seemeilen', ' <small>Seemeilen</small>'); return `<p>Hinter der letzten Karte geht das Meer einfach weiter. Jede Insel liegt immer am selben Platz, und jeden Morgen holt ein Kahn deine Ladung ab.</p><dl id="zahlen"><div><dt>Weiteste Fahrt</dt><dd>${mk(w.rekord)}</dd></div><div><dt>Inseln entdeckt</dt><dd>${zahl(w.zahl)}</dd></div><div><dt>Dein Platz auf See</dt><dd>${mk(Math.hypot(w.x, w.y))}</dd></div></dl>${w.x || w.y ? '<div class="reihe links"><button data-heimwaerts>Wieder am Heimathafen beginnen</button></div>' : ''}<h3>Inselarten, ${n} von ${FERNART.length}</h3><ul class="arten fern">${FERNART.map(a => w.arten.includes(a.id) ? `<li><canvas data-fern="${a.id}"></canvas><b>${a.name}</b><small>${a.text}</small></li>` : '<li class="fehlt"><span class="frage">?</span><small>Noch nicht gesehen</small></li>').join('')}</ul>${w.letzte.length ? `<h3>Zuletzt entdeckt</h3><ul class="tage weit">${w.letzte.map(q => `<li><b>${q.n}</b><span>${FERNART.find(a => a.id === q.a).name}</span><em>${meilen(q.d)}</em></li>`).join('')}</ul>` : ''}`; },
-    opt: () => `<h3>Ton</h3>${regler('musik', 'Musik')}${regler('klang', 'Geräusche')}${S.ton ? '' : '<p class="hinw">Der Ton ist gerade ganz aus.</p>'}<h3>Zahlen über dem Wasser</h3>${wahlReihe('zahlen', [['summe', 'Zusammengefasst'], ['alle', 'Jede einzeln'], ['aus', 'Keine']])}<p class="ort">${{ summe: 'Über dem Boot zählt für jeden Vorrat eine Zahl mit.', alle: 'Bei jedem Fund steigt eine eigene Zahl auf.', aus: 'Nur die Ladung oben links zählt mit.' }[S.opt.zahlen]}</p><h3>Joystick</h3>${wahlReihe('stock', [['links', 'Links'], ['mitte', 'Mitte'], ['rechts', 'Rechts']])}<p class="ort">Der Joystick liegt immer unten. Greifst du etwas daneben, rückt er unter deinen Daumen.</p>`,
+    opt: () => `<h3>Ton</h3>${regler('musik', 'Musik')}${regler('klang', 'Geräusche')}${S.ton ? '' : '<p class="hinw">Der Ton ist gerade ganz aus.</p>'}<h3>Zahlen über dem Wasser</h3>${wahlReihe('zahlen', [['summe', 'Zusammengefasst'], ['alle', 'Jede einzeln'], ['aus', 'Keine']])}<p class="ort">${{ summe: 'Über dem Boot zählt für jeden Vorrat eine Zahl mit.', alle: 'Bei jedem Fund steigt eine eigene Zahl auf.', aus: 'Nur die Ladung oben links zählt mit.' }[S.opt.zahlen]}</p>${bild === 'fahrt' ? '' : `<h3>Spielstand</h3><p>Du spielst gerade auf <b>Stand ${platz}</b> von 3.</p><button data-titel>Spielstand wechseln</button>`}`,
     dorf() {
       while (S.auftr.length < werteC.zettel) S.auftr.push(neuerAuftrag(werteC, S.schnitt, S.auftr.map(a => a.t)));
       return `<p class="kasse"><span class="ding taler">${svg('taler')}</span><b>${zahl(S.taler)} Taler</b></p><h3>Am Anschlagbrett</h3><ul class="zettel">${S.auftr.map((a, i) => `<li><p>${AUFTEXT[a.t].replace('{n}', a.z)}</p><div><span>${a.taler + werteC.taler} Taler</span><button data-tausch="${i}">Anderer Zettel</button></div></li>`).join('')}</ul><p class="ort">Aufträge gelten für die nächste Fahrt. Was offen bleibt, kannst du beim nächsten Mal wieder versuchen.</p>`
@@ -343,7 +354,7 @@ if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = pro
       return `<dl id="zahlen">${Z.map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')}</dl>`;
     }
   };
-  function wendeAn() { pegel(); Bild.zahlen = S.opt.zahlen; document.body.dataset.stock = S.opt.stock; }
+  function wendeAn() { pegel(); Bild.zahlen = S.opt.zahlen; }
   function buchZu() { tafel('buch', false); if (bild === 'fahrt' && halt && !laden) tafel('halt', true); }
   function buch(s) { if (typeof s === 'string') seite = s; const unterwegs = bild === 'fahrt'; $('reiter').hidden = $('neu').hidden = unterwegs; $('buchtitel').textContent = unterwegs ? 'Einstellungen' : 'Logbuch'; if (!BLATT[seite][1]()) seite = 'zahlen'; $('reiter').innerHTML = Object.entries(BLATT).filter(q => q[1][1]()).map(([k, q]) => `<button role="tab" data-seite="${k}" aria-selected="${k === seite}">${q[0]}</button>`).join(''); $('blatt').innerHTML = INHALT[seite](); $('fuss').hidden = seite !== 'opt'; $('ton').textContent = S.ton ? 'Ton ausschalten' : 'Ton einschalten'; $('neufrage').hidden = true; tafel('buch', true); for (const q of $('blatt').querySelectorAll('[data-male]')) { const [a, id] = q.dataset.male.split(':'); if (id) Neu.bildnis(q, 'boot', '', { ...S.teile, [a]: id }); else if (a === 'boot') Neu.bildnis(q, 'boot', '', S.teile); else Neu.bildnis(q, 'wesen', a); } for (const q of $('blatt').querySelectorAll('[data-fern]')) Insel.kleinbild(q, 'fern', q.dataset.fern); }
   $('blatt').oninput = e => { const k = e.target.dataset.regler; if (!k) return; tonAn(); S.opt[k] = +e.target.value; e.target.nextElementSibling.textContent = S.opt[k] + ' %'; wendeAn(); if (k === 'klang' && !zupf.t) { zupf(stufe(7), .12, .5); zupf.t = setTimeout(() => { zupf.t = 0; }, 160); } sichern(); };
@@ -351,7 +362,7 @@ if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = pro
   $('blatt').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset; tonAn();
     if (d.los) { tafel('buch', false); ablegen(d.los); return; } if ('aqua' in d) { aquarium(); return; }
-    if (d.opt) { const [k, v] = d.opt.split(':'); S.opt[k] = v; wendeAn(); } if ('heimwaerts' in d) { S.weit.x = S.weit.y = 0; }
+    if (d.opt) { const [k, v] = d.opt.split(':'); S.opt[k] = v; wendeAn(); } if ('titel' in d) { sichern(true); zumTitel(); return; } if ('heimwaerts' in d) { S.weit.x = S.weit.y = 0; }
     if (d.teil) { const [a, id] = d.teil.split(':'), q = TEILE[a].L.find(x => x.id === id); if (!freiTeil(a, q)) { if (q.frei[0] !== 'taler' || S.taler < q.frei[1]) return; S.taler -= q.frei[1]; S.gekauft.push(d.teil); } S.teile = { ...S.teile, [a]: id }; if (W) W.teile = S.teile; [7, 10].forEach((h, i) => zupf(stufe(h), .1, .5, 'triangle', i * .07)); }
     else if (d.inst) S.still = S.still.includes(d.inst) ? S.still.filter(x => x !== d.inst) : [...S.still, d.inst];
     else if (d.tausch) { const i = +d.tausch; S.auftr[i] = neuerAuftrag(werteC, S.schnitt, S.auftr.map(a => a.t)); }
@@ -362,12 +373,13 @@ if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = pro
     neuRechnen(); vorrat(); zettel(); sichern(); const y = $('blatt').scrollTop; buch(seite); $('blatt').scrollTop = y;
   };
 
+  $('plaetze').onclick = e => { const b = e.target.closest('[data-platz]'); if (b) platzWahl(+b.dataset.platz); };
   $('los').onclick = () => { tonAn(); if (S.fahrten) zurKarte(); else ablegen(); };
   $('ablegen').onclick = $('nochmal').onclick = () => ablegen(); $('extra').onclick = e => { if (e.target.closest('[data-tag]')) buch('tag'); else if (e.target.closest('[data-insel]')) inselAuf(); else if (e.target.closest('[data-ritt]')) buch('regatta'); else if (e.target.closest('[data-saison]') && werteC.fl.kalender) { S.saison = (S.saison + 1) % 4; vorrat(); sichern(); } }; $('zurkarte').onclick = zurKarte; $('buchauf').onclick = () => buch(); $('regeln').onclick = () => { tafel('halt', false); const s = seite; buch('opt'); seite = s; $('blatt').scrollTop = 0; }; $('andere').onclick = $('andere2').onclick = e => wechsel(+e.currentTarget.dataset.k); $('buchzu').onclick = buchZu;
   $('pause').onclick = () => pause(true); $('weiter').onclick = () => pause(false); $('heim').onclick = () => { pause(false); W.tauch = W.angel = null; if (W.weit) { W.heim = true; return; } W.t = W.tief ? W.tag : W.tag + W.s.nacht; };
   $('ton').onclick = () => { S.ton = !S.ton; if (S.ton) tonAn(); else if (ac) ac.suspend(); $('ton').textContent = S.ton ? 'Ton ausschalten' : 'Ton einschalten'; sichern(); if (seite === 'opt' || bild === 'fahrt') $('blatt').innerHTML = INHALT.opt(); };
-  $('neu').onclick = () => { $('neufrage').hidden = false; $('neufrage').scrollIntoView({ block: 'nearest' }); }; $('neunein').onclick = () => { $('neufrage').hidden = true; };
-  $('neuja').onclick = () => { const t = S.ton, o = S.opt; S = leerS(S.gen + 1); S.ton = t; S.opt = o; inselLaden(); sichern(true); neuRechnen(); tafel('buch', false); Plan.start(S, waehle); waehle(null); vorrat(); W = losfahren(0); titelText(); zeig('titel'); };
+  $('neu').onclick = () => { $('neunr').textContent = platz; $('neufrage').hidden = false; $('neufrage').scrollIntoView({ block: 'nearest' }); }; $('neunein').onclick = () => { $('neufrage').hidden = true; };
+  $('neuja').onclick = () => { const t = S.ton, o = S.opt; S = leerS(S.gen + 1); S.ton = t; S.opt = o; inselLaden(); sichern(true); neuRechnen(); tafel('buch', false); Plan.start(S, waehle); waehle(null); vorrat(); W = losfahren(0); zeig('titel'); titelText(); };
   $('meere').onclick = e => { const b = e.target.closest('[data-see]'); if (b) { S.see = +b.dataset.see; vorrat(); sichern(); } };
   $('tipp').onclick = () => { if (!FREI.length) return; const F = [...FREI].sort((a, b) => a.et - b.et); let i = F.findIndex(n => n.id === wahlK); i = (i + 1) % F.length; waehle(F[i].id, false, true); };
   $('rein').onclick = () => Plan.zoom(1.35); $('raus').onclick = () => Plan.zoom(1 / 1.35); $('ganz').onclick = () => { waehle(null); Plan.ganz(); };
@@ -383,7 +395,7 @@ if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = pro
     requestAnimationFrame(bildlauf); const dt = Math.min(.05, (jetzt - vorher) / 1000 || 0); if (bild === 'fahrt' && !halt) Bild.messen(jetzt - vorher); vorher = jetzt; if (!dt) return;
     kapelle(bild === 'karte' ? dt * .5 : dt); if (bild === 'karte') { Plan.zeichne(dt); return; } if (bild === 'aqua') { let x = stock.x; for (const t of T) x += RICHT[t][0]; if (stock.id === null) knaufBild(klem(x, -1, 1), 0); Bild.aqua(dt, klem(x, -1, 1)); return; }
     if (bild === 'insel') { Bild.insel(dt, { oben: $('insel').firstElementChild.offsetHeight, unten: $('insel').lastElementChild.offsetHeight, nacht: inselN }); return; }
-    if (bild === 'titel') { W.b.x = W.s.hafenR * 1.72 + Math.sin(jetzt / 2600) * 5; W.b.y = W.s.hafenR * 1.37 + Math.sin(jetzt / 1900) * 3; W.b.a = -.25 + Math.sin(jetzt / 2300) * .06; Bild.zeichne(W, dt, { titel: -innerHeight * .03 }); return; }
+    if (bild === 'titel') { W.b.x = W.s.hafenR * 1.72 + Math.sin(jetzt / 2600) * 5; W.b.y = W.s.hafenR * 1.37 + Math.sin(jetzt / 1900) * 3; W.b.a = -.25 + Math.sin(jetzt / 2300) * .06; Bild.zeichne(W, dt, { titel: innerHeight * (innerHeight < 700 ? .06 : -.03) }); return; }
     if (halt) return;
     if (!W.fertig) {
       const q = lenken(); if (stock.id === null) knaufBild(q.x, q.y); q.boe = taste.boe && !W.angel; q.tipp = taste.tipp; taste.boe = taste.tipp = false; const n = dt > .026 ? 2 : 1; for (let i = 0; i < n; i++) { schritt(W, dt / n, q); q.boe = q.tipp = false; }
@@ -394,11 +406,11 @@ if (probe && probe.da) { const [bx, by] = Bild.ich(W); x = probe.x - bx; y = pro
     Bild.zeichne(W, dt, { reich: !W.fertig });
   }
   function start(d) {
-    const l = lokal(); if (gueltig(l)) S = ganz(l); if (d && gueltig(d.S) && neuer(d.S, S)) S = ganz(d.S); wendeAn(); inselLaden(); neuRechnen(); Plan.start(S, waehle); W = losfahren(titelSee()); titelText(); vorrat();
-    if (d && d.bild === 'karte' && S.fahrten) zurKarte(); Bild.zeichne(W, 0, { sofort: 1, titel: -innerHeight * .03 }); requestAnimationFrame(bildlauf); konto();
+    let n = 1; try { n = +localStorage.getItem(MERK) || 1; } catch { } if (d && d.S) n = d.platz || 1; merke(PLAETZE.includes(n) ? n : 1); const l = lokal(); if (gueltig(l)) S = ganz(l); if (d && gueltig(d.S) && neuer(d.S, S)) S = ganz(d.S); wendeAn(); inselLaden(); neuRechnen(); Plan.start(S, waehle); W = losfahren(titelSee()); titelText(); vorrat();
+    if (d && d.bild === 'karte' && S.fahrten) zurKarte(); Bild.zeichne(W, 0, { sofort: 1, titel: innerHeight * (innerHeight < 700 ? .06 : -.03) }); requestAnimationFrame(bildlauf); konto();
   }
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => { // Läuft gerade eine Fahrt, geht ihre Ladung bei einem Update nicht verloren
-    const s = JSON.parse(JSON.stringify(S)); if (bild === 'fahrt' && W && !W.fertig) verbuche(s, W); return { S: s, bild: bild === 'titel' ? 'titel' : 'karte' }; });
+    const s = JSON.parse(JSON.stringify(S)); if (bild === 'fahrt' && W && !W.fertig) verbuche(s, W); return { S: s, platz, bild: bild === 'titel' ? 'titel' : 'karte' }; });
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
-  if (location.hostname === 'localhost') window.__boot = { get S() { return S; }, get W() { return W; }, set(d) { uebernimm(d); }, zeiger: probe = { da: false, x: 0, y: 0 }, T, stock, get INSEL() { return INSEL; }, get ZIELE() { return ZIELE; } };
+  if (location.hostname === 'localhost') window.__boot = { get S() { return S; }, get W() { return W; }, set(d) { uebernimm(d); }, zeiger: probe = { da: false, x: 0, y: 0 }, T, stock, get platz() { return platz; }, get INSEL() { return INSEL; }, get ZIELE() { return ZIELE; } };
 }
