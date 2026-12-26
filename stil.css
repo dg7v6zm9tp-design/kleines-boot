@@ -1,0 +1,159 @@
+:root{color-scheme:light;--tinte:#0b3a44;--teal:#0c5662;--papier:#fcfdf6;--sand:#f5da92;--sonne:#ffd95a;--rot:#d62b55;--rot2:#a51c40;--aqua:#c4e9e4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#2a9393;color:var(--tinte);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+h1,h2,h3{font-family:Caprasimo,"Cooper Black",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+ul,ol,dl,p,blockquote{margin:0;padding:0}li{list-style:none}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;font-weight:700;color:var(--tinte);background:var(--papier);border:0;border-radius:14px;min-height:44px;padding:8px 18px;cursor:pointer;box-shadow:0 3px 0 rgba(5,45,54,.28);transition:transform .08s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(5,45,54,.28)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--sonne);outline-offset:2px}
+#plan:focus-visible{outline-offset:-4px}
+.haupt{background:var(--rot);color:#fff;box-shadow:0 4px 0 var(--rot2);font-size:20px;min-height:52px;padding:8px 28px}
+.haupt:active{box-shadow:0 2px 0 var(--rot2)}
+.rund{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center}.rund svg{width:24px;height:24px}
+section{display:none}
+[data-bild=titel] #titel,[data-bild=fahrt] #hud,[data-bild=karte] #karte,[data-bild=aqua] #aquarium{display:block}
+[data-bild=karte] #see{visibility:hidden}
+
+#titel{position:absolute;inset:0;pointer-events:none;text-align:center;padding:clamp(28px,8vh,90px) 20px 0;color:#fff}
+#titel h1{font-size:clamp(54px,13vw,112px);text-shadow:0 5px 0 rgba(8,64,72,.55)}
+#titel p{max-width:30em;margin:14px auto 0;font-size:19px;font-weight:700;text-shadow:0 1px 8px rgba(6,60,68,.9),0 0 2px rgba(6,60,68,.9)}
+#titel button{pointer-events:auto;position:absolute;left:50%;bottom:clamp(76px,13vh,130px);translate:-50% 0;font-size:24px;min-height:62px;padding:8px 44px}
+#titel .klein{position:absolute;left:16px;right:16px;bottom:clamp(24px,5vh,52px);font-size:16px}
+
+#hud{position:absolute;inset:0;pointer-events:none;color:#fff}#hud button{pointer-events:auto}
+#ladung{position:absolute;top:14px;left:14px;display:grid;gap:5px}
+#ladung li,#vorrat li,#beute li,.preis{display:flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums}
+#ladung li{background:rgba(7,58,68,.72);border-radius:20px;padding:3px 13px 3px 5px;font-size:18px;justify-self:start}
+.ding{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.ding svg{width:18px;height:18px}
+#bahn{position:absolute;top:10px;left:50%;translate:-50% 0;width:min(210px,42vw);overflow:visible;filter:drop-shadow(0 2px 3px rgba(5,50,60,.4))}
+#pause{position:absolute;top:14px;right:14px}
+#boe{position:absolute;right:20px;bottom:26px;width:76px;height:76px;background:var(--sonne)}#boe svg{width:38px;height:38px}#boe[hidden]{display:none}
+#boe b{position:absolute;right:-4px;top:-4px;background:var(--rot);color:#fff;border-radius:20px;min-width:26px;height:26px;line-height:26px;font-size:16px}#boe.leer{background:#b9d3d2}
+#schwung{position:absolute;left:0;right:0;top:78px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-weight:800}
+#schwung span{background:var(--sonne);color:var(--tinte);border-radius:20px;padding:3px 13px}#schwung .k{background:var(--papier)}
+#hinweis{position:absolute;left:16px;right:16px;bottom:184px;margin:auto;width:fit-content;max-width:min(440px,calc(100vw - 32px));background:var(--papier);color:var(--tinte);border-radius:16px;padding:11px 18px;font-size:17px;opacity:0;transition:opacity .35s;text-align:center;box-shadow:0 4px 0 rgba(5,45,54,.25)}#hinweis.an{opacity:1}#hinweis b{font-weight:800}
+
+.tafel{position:absolute;z-index:5;left:50%;top:50%;translate:-50% -50%;width:min(480px,calc(100vw - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--papier);border-radius:24px;padding:26px 26px 24px;box-shadow:0 0 0 7px var(--aqua),0 18px 50px rgba(4,40,48,.45);text-align:center}
+.tafel.an{display:block}.tafel h2{font-size:36px}.tafel p{margin-top:10px}.tafel p+.haupt{margin-top:20px}
+.reihe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;align-items:center}.tafel button:not(.haupt){background:var(--aqua)}
+#beute{display:grid;gap:7px;margin:18px auto 4px;max-width:300px}#beute li{font-size:23px;background:#eaf6f2;border-radius:14px;padding:6px 14px 6px 8px}#beute li span:nth-child(2){flex:1;text-align:left;font-weight:500;font-size:18px}
+#beute .ding{width:34px;height:34px}#beute .ding svg{width:22px;height:22px}
+#brief{background:#fff8dc}#brief blockquote{font-size:21px;margin:18px 0 22px;user-select:text;-webkit-user-select:text}
+#buch{text-align:left;width:min(720px,calc(100vw - 28px));height:min(760px,calc(100% - 28px))}#buch.an{display:flex;flex-direction:column}#blatt{flex:1;overflow:auto;margin:0 -8px;padding:4px 8px 12px}#buch .haupt{flex:none}#buch h3{font-size:23px;margin:22px 0 8px}
+#zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-top:14px}#zahlen dt{font-size:15px}#zahlen dd{margin:0;font-weight:800;font-size:24px;line-height:1.1}
+#briefe{display:grid;gap:8px}#briefe li{background:#fff3c9;border-radius:12px;padding:10px 14px;font-size:16px;user-select:text;-webkit-user-select:text}#briefe li.fehlt{background:none;padding:2px 0}
+#neufrage button{margin:8px 6px 0 0}#buch>.haupt{display:block;margin:22px auto 0}
+claude-share{--claude-height:44px;--claude-radius:14px}
+
+#karte{position:absolute;inset:0;background:var(--teal)}
+#karte header{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 14px;pointer-events:none}
+#karte header button{pointer-events:auto;flex:none;white-space:nowrap}
+#vorrat{display:flex;flex-wrap:wrap;gap:6px}#vorrat li{background:var(--papier);border-radius:24px;padding:5px 14px 5px 6px;font-size:19px;box-shadow:0 2px 0 rgba(4,40,48,.3)}
+#vorrat .ding,.preis .ding{background:var(--aqua)}
+#lupe{position:absolute;right:14px;top:72px;display:grid;gap:8px}
+#unten{position:absolute;left:14px;right:14px;bottom:14px;display:grid;gap:10px;justify-items:center;pointer-events:none}#unten>*,#unten footer>*{pointer-events:auto}
+#tipp{background:var(--sonne);border-radius:24px}#tipp[hidden]{display:none}
+#zettel{width:min(560px,100%);background:var(--papier);border-radius:20px;padding:15px 18px;box-shadow:0 0 0 5px rgba(196,233,228,.55),0 8px 24px rgba(4,40,48,.35);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}#zettel:empty{display:none}
+#zettel h2{font-size:24px}#zettel .ort{font-size:15px;color:#3d6a70}#zettel .text{grid-column:1/-1;margin:3px 0 7px}#zettel .text b{font-weight:800}
+.stufen{display:flex;gap:5px}.stufen i{width:13px;height:13px;border-radius:50%;background:#cfe5e1}.stufen i.v{background:var(--rot)}
+.kosten{display:flex;flex-wrap:wrap;gap:5px 12px}.preis{font-size:19px}.preis.nix{color:#b3203f}.preis small{font-weight:500;font-size:14px}
+#kauf{min-height:48px}#kauf:disabled{background:#d5e3e0;color:#53757a;box-shadow:none;cursor:default}
+#unten footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:100%;pointer-events:none}
+#meere{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#meere:empty{display:none}#meere button{background:#14707a;color:#fff;padding:6px 14px;font-size:16px}#meere button[aria-pressed=true]{background:var(--papier);color:var(--tinte)}
+@media(min-width:900px){#unten{left:auto;right:22px;bottom:22px;width:390px;justify-items:stretch}#unten footer{flex-direction:column;align-items:stretch}#ablegen{font-size:24px;min-height:62px}#zettel{grid-template-columns:minmax(0,1fr)}#zettel #kauf{margin-top:8px}#meere{display:grid;grid-template-columns:1fr 1fr}#tipp{justify-self:center}}
+@media(max-width:480px){#vorrat li{font-size:17px;padding:4px 11px 4px 5px}#ladung li{font-size:16px}.tafel{padding:22px 18px 20px}#meere button{padding:6px 10px;font-size:15px}#karte header button{padding:8px 13px}}
+@media(max-height:560px){#titel p:not(.klein){display:none}#titel button{bottom:62px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Logbuch, Dorf, Album, Mannschaft, Gezeiten */
+[hidden]{display:none!important}
+#vorrat{min-width:0}#karte header>div{flex:none;display:grid;gap:8px;justify-items:end}#buchauf{position:relative}#punkt{position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;background:var(--rot);border:3px solid var(--papier)}
+.andere{background:var(--sonne);position:relative}.andere.neu:after{content:"";position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;background:var(--rot);border:3px solid var(--papier)}@media(max-width:899px){header:has(#andere:not([hidden]))+#lupe{top:128px}header:has(#andere2:not([hidden]))+#lupe{top:180px}}@media(min-width:900px){#karte header>div{display:flex;flex-direction:row-reverse}}
+[data-karte="2"]#karte{background:#4f2d5e}[data-karte="2"] #meere button:not([aria-pressed=true]){background:#7a4688}
+#reiter{display:flex;gap:6px;overflow-x:auto;margin:14px -6px 6px;padding:3px 6px 8px;flex:none;scrollbar-width:none}#reiter button{flex:none;padding:6px 15px;box-shadow:none}#reiter button[aria-selected=true]{background:var(--tinte);color:#fff}
+#blatt h3{margin:20px 0 8px}#blatt .ort{font-size:15px;color:#3d6a70}#fuss{flex:none}
+.kasse{display:flex;align-items:center;gap:8px;font-size:24px}.ding.taler{background:var(--sonne);width:34px;height:34px}.ding.taler svg{width:24px;height:24px}
+.zettel{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.zettel li{background:#fff3c9;border-radius:4px 4px 16px 4px;padding:14px;display:grid;gap:10px;align-content:space-between;box-shadow:0 3px 0 rgba(120,90,20,.2)}.tafel .zettel p{margin:0}.zettel div{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-weight:800}.zettel button{padding:6px 12px;font-size:15px}
+.haeuser{display:grid;gap:8px}.haeuser li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#eaf6f2;border-radius:16px;padding:10px 12px}.haeuser>li>.ding{width:42px;height:42px}.haeuser .ding svg{width:26px;height:26px}.tafel .haeuser p{margin:0;line-height:1.25}.haeuser .stufen{display:inline-flex;vertical-align:middle;margin-left:6px}.haeuser button:not(:disabled){background:var(--rot)!important;color:#fff}#blatt button:disabled{opacity:.6;box-shadow:none;cursor:default}
+.arten{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.arten li{background:#dff1f3;border-radius:14px;padding:8px 8px 10px;text-align:center;line-height:1.15;display:grid;gap:3px;align-content:start}.arten li.fehlt{background:#eef5f3;color:#4d7277}.arten .art{width:100%;max-width:96px;margin:auto}.arten b{font-size:15px;overflow-wrap:anywhere;hyphens:auto}.arten small{font-size:13px}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(148px,46%),1fr));gap:10px;margin-top:14px}.crew button{width:100%;height:100%;display:grid;gap:4px;justify-items:center;align-content:start;padding:12px 8px;line-height:1.2;border:4px solid transparent}.crew button[aria-pressed=true]{border-color:var(--rot);background:#fff3c9!important}.crew .tier{width:76px;height:76px;stroke:none}.crew small{font-weight:500;font-size:14px}.crew em{font-style:normal;color:var(--rot2);font-size:15px;min-height:1.2em}.crew .fehlt{background:#eef5f3;border-radius:14px;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px 10px;min-height:150px;color:#4d7277}.crew .fehlt span{font:400 44px Caprasimo,serif}
+.gross{font:400 clamp(34px,8vw,48px)/1.1 Caprasimo,serif}.hinw{background:#fff3c9;border-radius:14px;padding:12px 16px}
+#neuearten{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#neuearten li{background:#dff1f3;border-radius:14px;padding:6px 10px;width:122px;font-weight:700;font-size:15px;line-height:1.15}#neuearten svg{width:74px}
+#zettelh{position:absolute;right:14px;top:74px;display:grid;gap:5px;justify-items:end}#zettelh li{background:#fff3c9;color:var(--tinte);border-radius:6px 6px 12px 6px;padding:3px 11px;font-size:16px;font-weight:500;max-width:44vw}#zettelh .ok{background:#bfe8c4}
+#luft{position:absolute;left:50%;top:74px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:rgba(7,40,68,.75);border-radius:22px;padding:7px 16px;font-weight:800}#luft i{display:block;width:min(200px,34vw);height:14px;border-radius:8px;background:rgba(255,255,255,.22);overflow:hidden}#luft b{display:block;height:100%;background:#9ff0f5;border-radius:8px}
+#hud:has(#luft:not([hidden])) #schwung{top:122px}#hud:has(#luft:not([hidden])) #boe{visibility:hidden}
+#extra{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#extra:empty{display:none}#extra button{display:flex;align-items:center;justify-content:center;gap:7px;background:#fff3c9;color:var(--tinte);padding:6px 14px;font-size:16px}#extra svg{width:20px;height:20px}#extra button:disabled{box-shadow:none;cursor:default}#extra [data-ritt]{background:var(--sonne)}
+@media(min-width:900px){#meere:has(button:nth-child(4)){grid-template-columns:repeat(3,minmax(0,1fr))}#meere button{padding:6px 8px}#extra button{flex:1 1 auto}}
+@media(max-width:480px){#zettelh li{font-size:14px;padding:3px 9px}.haeuser li{gap:9px;padding:9px}.haeuser>li>.ding{display:none}.haeuser li{grid-template-columns:minmax(0,1fr) auto}#meere:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#meere button{padding:6px 4px}}
+@media(max-width:380px){#extra button{padding:6px 9px!important}#extra svg{width:17px;height:17px}#extra{gap:5px}#unten footer #ablegen{padding-left:18px;padding-right:18px}#meere button{font-size:14px}}
+@media(max-width:620px){
+#mitte{position:absolute;left:10px;right:10px;bottom:172px;display:flex;flex-direction:column;gap:9px;align-items:center}#schwung,#hinweis{position:static}#schwung{flex-wrap:wrap-reverse;font-size:15px}#schwung span{padding:2px 10px}#hinweis{margin:0}#bahn{left:58%}
+#luft{top:16px;left:146px;right:74px;translate:none;padding:6px 12px}#luft i{flex:1;width:auto}#hud:has(#luft:not([hidden])) #bahn{visibility:hidden}
+}
+
+/* Dritte Karte, Regatta, Freunde, Boot, Händlerin, Aquarium */
+[data-karte="3"]#karte{background:#0a2a3a}[data-karte="3"] #meere button:not([aria-pressed=true]){background:#12636a}
+#reiter{flex-wrap:nowrap}@media(min-width:700px){#reiter{flex-wrap:wrap;overflow:visible}#buch{width:min(860px,calc(100vw - 28px))}}
+.reihe.links{justify-content:flex-start;margin:12px 0 0}.mitte{text-align:center}
+.med{width:30px;height:38px;stroke:none;flex:none}.med .band{fill:#c9dbe0}.med circle{fill:#dbe6e6}.med .innen{fill:#eef5f3}.m1 .band,.m2 .band,.m3 .band{fill:var(--rot)}.m1 circle{fill:#b06a35}.m1 .innen{fill:#d99257}.m2 circle{fill:#8fa3b0}.m2 .innen{fill:#d3dfe6}.m3 circle{fill:#d99a14}.m3 .innen{fill:#ffd95a}
+#schwung .ritt{display:flex;align-items:center;gap:7px;background:var(--papier);font-size:19px}#schwung .ritt .med{width:19px;height:24px}#schwung .tiefe{background:rgba(7,40,68,.75);color:#fff}
+#abendz .med{display:block;margin:0 auto 8px;width:54px;height:68px}#abendz b{font-size:20px}#abendb i{font-style:italic}
+#beute.viel{gap:4px;margin-top:12px}#beute.viel li{padding:3px 12px 3px 6px;font-size:20px}
+.ritte{display:grid;gap:8px;margin-top:12px}.ritte li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#eaf6f2;border-radius:16px;padding:10px 12px}.ritte .fehlt{background:#f1f6f4;color:#4d7277;grid-template-columns:auto minmax(0,1fr)}.tafel .ritte p{margin:0;line-height:1.25}.ritte .ok{font-weight:800;color:#1f6a45}.ritte button{background:var(--rot)!important;color:#fff}
+.wesen{display:grid;gap:10px;margin-top:12px}.wesen li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;background:#dff1f3;border-radius:16px;padding:10px 14px 10px 10px}.wesen li.fehlt{background:#eef5f3;color:#4d7277}.wesen canvas,.teile canvas,#vorschau{position:static;inset:auto}.wesen canvas{width:150px;height:120px;border-radius:12px;background:linear-gradient(#3aa9a4,#2a7f93);touch-action:auto}.wesen .frage{font:400 44px Caprasimo,serif;text-align:center}.tafel .wesen p{margin:2px 0 0;line-height:1.3}.herzen{display:flex;gap:3px}.herzen svg{width:22px;height:22px;stroke:#8fb3b5;stroke-width:2}.herzen .v{fill:var(--rot);stroke:var(--rot)}.hilfe{font-weight:700;color:var(--rot2)}
+#vorschau{width:100%;height:210px;border-radius:18px;background:linear-gradient(#3aa9a4,#2a9393);touch-action:auto}
+.teile{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.teile button{width:100%;height:100%;padding:6px 6px 9px;display:grid;gap:3px;justify-items:center;align-content:start;line-height:1.15;border:4px solid transparent;font-size:15px}.teile button[aria-pressed=true]{border-color:var(--rot);background:#fff3c9!important}.teile canvas{width:100%;height:74px;border-radius:9px;background:#2f9c9a;touch-action:auto}.teile small{font-weight:500;font-size:13px}#blatt .teile button:disabled{opacity:1;background:#eef5f3!important;color:#4d7277}.teile button:disabled canvas{opacity:.35}
+.kapelle{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:8px;margin-top:12px}.kapelle button,.kapelle li.fehlt{width:100%;min-height:92px;padding:10px;display:grid;gap:1px;justify-items:center;align-content:center;line-height:1.2;text-align:center;border:4px solid transparent}.kapelle li.fehlt{background:#eef5f3;border-radius:14px;color:#4d7277}.kapelle button[aria-pressed=true]{background:#fff3c9!important;border-color:var(--sonne)}.kapelle small{font-weight:500;font-size:15px}.kapelle em{font-style:normal;color:var(--rot2);font-size:14px}
+.arten .pracht{color:#8a5a00;font-weight:800}
+#laden{text-align:left;width:min(560px,calc(100vw - 28px))}#laden h2,#laden>p{text-align:center}#laden h3{font-size:21px;margin:16px 0 8px}#laden .kasse{justify-content:center}#laden>.haupt{display:block;margin:18px auto 0}.tausch li{grid-template-columns:minmax(0,1fr) auto!important}.tausch div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}#ladenwas button:disabled{opacity:.6;box-shadow:none;cursor:default}
+#aquarium{position:absolute;inset:0;pointer-events:none}#aquarium header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:14px}#aquarium button{pointer-events:auto;flex:none}#fischinfo{background:var(--papier);border-radius:14px;padding:10px 16px;font-size:17px;line-height:1.25}
+.tief #bahn{display:none}.tief #boe{background:#8df5dc}.tief #boe.leer{background:#5b8a92}.tief #luft{top:16px}.tief #hud #schwung{top:66px!important}.tief #boen{display:none}
+@media(max-width:620px){.wesen li{grid-template-columns:104px minmax(0,1fr);gap:10px}.wesen canvas{width:104px;height:88px}.ritte li{gap:9px;padding:9px}.ritte button{padding:8px 13px}.teile{grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}#vorschau{height:160px}.tief #hud #schwung{top:auto!important}#extra button{padding:6px 11px;font-size:15px}#aquarium header{padding:10px}#fischinfo{font-size:15px;padding:8px 12px}}
+
+/* Joystick: immer am unteren Rand */
+#stock{display:none;position:absolute;left:0;right:0;bottom:0;height:178px;touch-action:none;cursor:grab}[data-bild=fahrt] #stock,[data-bild=aqua] #stock{display:block}#stock.an{cursor:grabbing}
+#ring{position:absolute;left:50%;bottom:22px;margin-left:-66px;width:132px;height:132px;border-radius:50%;background:rgba(7,58,68,.36);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5);display:grid;place-items:center}#ring svg{position:absolute;inset:0;stroke:#fff;stroke-width:3.500;opacity:.75}
+#knauf{width:62px;height:62px;border-radius:50%;background:var(--papier);box-shadow:inset 0 0 0 7px var(--papier),inset 0 0 0 11px var(--rot),0 5px 0 rgba(5,45,54,.35)}#stock.an #ring{background:rgba(7,58,68,.5)}
+[data-stock=links] #ring{left:92px}[data-stock=rechts] #ring{left:calc(100% - 92px)}[data-stock=rechts] #boe{right:auto;left:20px}
+@media(max-height:480px){#stock{height:168px}[data-stock=mitte] #ring{left:92px}#ring{bottom:14px}#ziel{display:none}}
+@media(max-height:480px) and (min-width:621px){#hinweis{bottom:20px;left:176px;right:112px}#schwung{top:78px}}
+
+/* Karte: nächstes Ziel und Knopfleiste */
+#ziel{display:flex;gap:6px;max-width:min(560px,100%)}#zielhin{display:flex;gap:9px;align-items:center;text-align:left;font-size:16px;line-height:1.2;padding:6px 14px 6px 7px;font-weight:700;border-radius:22px}#zielhin .ding{background:var(--aqua);width:32px;height:32px}#zielhin .ding svg{width:20px;height:20px}#zielmehr{width:44px;height:44px;min-height:44px;align-self:center;flex:none}
+#extra button{position:relative}#extra .neu:after{content:"";position:absolute;right:-2px;top:-3px;width:15px;height:15px;border-radius:50%;background:var(--rot);border:3px solid var(--papier)}#extra small{font-size:1em;font-weight:inherit}
+@media(max-width:620px){
+#extra{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;gap:6px}#extra button{flex-direction:column;gap:1px;padding:6px 2px!important;font-size:13px!important;line-height:1.1;min-height:54px}#extra small{display:none}#extra svg{width:21px!important;height:21px!important}
+#meere:has(button:nth-child(4)){display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;width:calc(100% + 28px);margin:0 -14px;padding:2px 14px 4px}#meere:has(button:nth-child(4)) button{flex:none;padding:6px 13px;font-size:15px}
+}
+
+/* Skillsuche */
+#suche{width:min(620px,calc(100vw - 28px));height:min(720px,calc(100% - 28px));text-align:left}#suche.an{display:flex;flex-direction:column}#suche>*{flex:none}#suche h2{font-size:30px}
+input[type=search],#inselname{font:700 18px "Alegreya Sans",system-ui,sans-serif;color:var(--tinte);background:#fff;border:3px solid var(--aqua);border-radius:14px;min-height:48px;padding:6px 14px;width:100%;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}input:focus-visible{outline:3px solid var(--sonne);outline-offset:1px}input::placeholder{color:#4d7277;font-weight:500}
+#suchfeld{margin-top:12px}#filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#filter button,.wahl button{padding:6px 14px;font-size:16px;box-shadow:none}#filter [aria-pressed=true],.wahl [aria-pressed=true]{background:var(--tinte)!important;color:#fff}
+#treffer{flex:1 1 0!important;overflow:auto;display:grid;gap:7px;align-content:start;margin:0 -8px;padding:2px 8px 10px}#treffer li>button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 11px;align-items:center;text-align:left;padding:9px 12px 9px 9px;background:#eaf6f2;box-shadow:none;font-weight:500;line-height:1.2}#treffer li>button.frei{background:#fff3c9}#treffer .ding{width:40px;height:40px}#treffer>li>button>.ding svg{width:24px;height:24px}#treffer b{font-weight:800}#treffer small{display:block;font-size:14px;color:#3d6a70}#treffer em{display:block;font-style:normal;font-size:15px;margin-top:2px}.rest{display:grid;gap:3px;justify-items:end;font-size:15px;font-weight:700;white-space:nowrap}#treffer .kosten{flex-direction:column;align-items:flex-end;gap:2px}#treffer .preis{font-size:15px;gap:4px}#treffer .preis .ding{width:20px;height:20px}#treffer .preis .ding svg{width:14px;height:14px}#treffer .mehr{padding:8px 10px;color:#3d6a70}
+#suche .haupt{margin:12px auto 0}
+
+/* Einstellungen, Fahrt des Tages, Weites Meer */
+.regler{display:grid;grid-template-columns:92px minmax(0,1fr) 52px;gap:12px;align-items:center;min-height:48px;font-weight:700}.regler output{text-align:right;font-variant-numeric:tabular-nums}.regler input{accent-color:var(--rot);width:100%;height:44px;margin:0;cursor:pointer}
+.wahl{display:flex;flex-wrap:wrap;gap:6px}.wahl+.ort{margin-top:8px}
+.heute{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;background:#fff3c9;border-radius:18px;padding:16px 18px;margin-top:6px}.heute .med{width:48px;height:62px}#blatt .heute h3{font-size:28px;margin:2px 0 4px}.tafel .heute p{margin:0 0 6px}.heute .ok{font-weight:800;color:#1f6a45}
+.tage{display:grid;gap:6px;margin-top:10px}.tage li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;background:#eaf6f2;border-radius:13px;padding:7px 12px;line-height:1.2}.tage .med{width:22px;height:28px;grid-row:1/3}.tage span{font-size:15px;color:#3d6a70;grid-column:2;grid-row:2}.tage b{grid-column:2;grid-row:1}.tage em{font-style:normal;font-weight:700;grid-column:3;grid-row:1/3}.tage.weit b,.tage.weit span{grid-column:1/3}
+.fern{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}.fern canvas{position:static;inset:auto;width:100%;height:112px;border-radius:10px;background:#2a9393;touch-action:auto}.fern .frage{font:400 44px/112px Caprasimo,serif}
+
+/* Deine Insel */
+[data-bild=insel] #insel{display:block}#insel{position:absolute;inset:0;pointer-events:none}#insel button,#insel input{pointer-events:auto}
+#insel header{display:flex;gap:8px;align-items:center;padding:12px 14px}#inselname{flex:0 1 270px;margin-right:auto}#insel header .rund{flex:none}#insel button:disabled{opacity:.55;cursor:default}#insel header .haupt{flex:none;padding:8px 20px}
+#inselinfo{width:fit-content;max-width:min(460px,calc(100% - 28px));margin:0 auto;background:var(--papier);border-radius:14px;padding:8px 16px;font-size:16px;line-height:1.25;text-align:center}
+#insel footer{position:absolute;left:0;right:0;bottom:0;padding:8px 0 12px;background:linear-gradient(rgba(12,86,98,0),rgba(12,86,98,.9) 46px)}
+#inselwerk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 10px 10px}#inselwerk button{padding:6px 13px;font-size:16px;background:var(--sonne)}#inselwerk [data-tu=weg]{background:var(--rot);color:#fff}
+#inselgruppen,#inselding{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:3px 14px 7px}#inselgruppen button{flex:none;padding:6px 15px;font-size:16px;background:#14707a;color:#fff;box-shadow:none}#inselgruppen [aria-selected=true]{background:var(--papier);color:var(--tinte)}
+#inselding button{flex:none;width:98px;min-height:104px;padding:5px 5px 8px;display:grid;gap:2px;justify-items:center;align-content:start;font-size:14px;line-height:1.12;border:4px solid transparent;box-shadow:none}#inselding button[aria-pressed=true]{border-color:var(--rot);background:#fff3c9}#inselding canvas,.hand{position:static;inset:auto;width:100%;height:60px;border-radius:9px;background:#8cc063;touch-action:auto}#inselding [data-boden] canvas,#inselding [data-form] canvas{background:#2f9c9a}.hand{display:grid;place-items:center;background:var(--aqua)}.hand svg{width:32px;height:32px}#inselding small{font-weight:500;font-size:13px}#inselding button:disabled{opacity:1;background:#dfeae7;color:#4d7277}#inselding button:disabled canvas{opacity:.4}
+@media(min-width:1000px){#inselgruppen,#inselding{justify-content:safe center}}
+@media(max-width:480px){#insel header{padding:10px;gap:6px}#insel header .haupt{padding:8px 14px;font-size:17px;min-height:48px}#inselwerk button{padding:6px 10px;font-size:15px}.heute{padding:13px;gap:11px}.heute .med{width:36px;height:46px}#treffer .kosten{gap:1px}#treffer li>button{gap:3px 8px;padding:8px 9px 8px 7px}#treffer>li>button>.ding{width:34px;height:34px}#ziel{width:100%;justify-content:center}#zielhin{font-size:15px}.fern{grid-template-columns:1fr 1fr}}
+#zahlen small{font-size:15px;font-weight:700}
+@media(max-width:620px) and (pointer:coarse){#rein,#raus{display:none}}
+.regler{grid-template-columns:96px minmax(0,1fr) 52px}#aquarium header{position:relative}
+@media(min-width:621px){#schwung{left:180px;right:180px}}

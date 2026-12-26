@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kleines Boot</title>
+<meta name="description" content="Gemütliches Incremental Game auf Deutsch: Man steuert ein kleines Segelboot durch kurze Ausfahrten, sammelt Treibgut, angelt, taucht mit dem U-Boot, freundet sich mit Meereswesen an, erfüllt Aufträge, baut ein Hafendorf aus und füllt Fischalbum und Aquarium. Der riesige Skillbaum mit über 400 Skills besteht aus drei Seekarten, die sich Stück für Stück aufdecken. Dazu Regatta, tägliche Fahrt, endloses Meer und eine eigene Insel zum Gestalten. Gesteuert wird mit einem Joystick am unteren Bildschirmrand.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#3f9e98">
+<link rel="icon" href="bild.svg" type="image/svg+xml">
+<link rel="stylesheet" href="schrift.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-bild="titel">
+<canvas id="see" aria-label="Das Meer mit deinem Boot"></canvas>
+<div id="stock" aria-label="Joystick"><div id="ring"><svg viewBox="0 0 132 132" aria-hidden="true"><path d="M57 17l9-8 9 8M57 115l9 8 9-8M17 57l-8 9 8 9M115 57l8 9-8 9"/></svg><i id="knauf"></i></div></div>
+
+<section id="titel">
+  <h1>Kleines Boot</h1>
+  <p>Fahr hinaus, sammle, was das Meer dir schenkt, und zeichne damit eine Seekarte, die noch niemand kennt.</p>
+  <button id="los" class="haupt">Ablegen</button>
+  <p class="klein" id="steuer"></p>
+</section>
+
+<section id="hud" aria-hidden="true">
+  <ul id="ladung"></ul>
+  <ul id="zettelh"></ul>
+  <div id="luft" hidden><span id="luftn">Luft</span><i><b id="luftb"></b></i></div>
+  <svg id="bahn" viewBox="0 0 200 58" aria-hidden="true"><path d="M12 50Q100 -22 188 50" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/><path id="bahnweg" d="M12 50Q100 -22 188 50" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200"/><g id="gestirn"><circle r="10" fill="#ffd95a" stroke="#fff" stroke-width="2.500"/></g></svg>
+  <button id="pause" class="rund" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="mitte"><p id="hinweis" role="status"></p><div id="schwung"></div></div>
+  <button id="boe" class="rund" aria-label="Böe"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3 M3 13h15a3 3 0 1 1-3 3 M3 17h7"/></svg><b id="boen"></b></button>
+</section>
+
+<section id="abend" class="tafel" role="dialog" aria-labelledby="abendt">
+  <h2 id="abendt">Feierabend</h2>
+  <p id="abendz"></p>
+  <ul id="beute"></ul>
+  <ul id="neuearten"></ul>
+  <p id="abendb"></p>
+  <div class="reihe"><button id="zurkarte" class="haupt">Zur Seekarte</button><button id="nochmal">Gleich wieder raus</button></div>
+</section>
+
+<section id="karte">
+  <canvas id="plan" tabindex="0" aria-label="Seekarte mit allen Skills. Pfeiltasten wählen, Eingabetaste kauft."></canvas>
+  <header><ul id="vorrat"></ul><div id="oben"><button id="buchauf">Logbuch<i id="punkt" hidden></i></button><button id="andere" class="andere" hidden>Idas Karte</button><button id="andere2" class="andere" hidden></button></div></header>
+  <div id="lupe"><button class="rund" id="suchauf" aria-label="Skill suchen"></button><button class="rund" id="rein" aria-label="Näher"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="rund" id="raus" aria-label="Weiter weg"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="rund" id="ganz" aria-label="Ganze Karte"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div id="unten">
+    <div id="ziel" hidden><button id="zielhin"></button><button id="zielmehr" class="rund" aria-label="Anderes Ziel zeigen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <button id="tipp"></button>
+    <article id="zettel" aria-live="polite"></article>
+    <footer><div id="meere"></div><div id="extra"></div><button id="ablegen" class="haupt">Ablegen</button></footer>
+  </div>
+</section>
+
+<section id="aquarium">
+  <header><p id="fischinfo" role="status"></p><button id="aquazu">Zur Seekarte</button></header>
+</section>
+
+<section id="insel" aria-label="Deine Insel">
+  <header><input id="inselname" maxlength="24" placeholder="Inselname" aria-label="Name deiner Insel" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="rund" id="inselnacht" aria-label="Zwischen Tag und Nacht wechseln"></button><button class="rund" id="inselweg" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4 M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="inselzu" class="haupt">Fertig</button></header>
+  <p id="inselinfo" role="status"></p>
+  <footer>
+    <div id="inselwerk" hidden><button data-tu="farbe">Farbe</button><button data-tu="klein">Kleiner</button><button data-tu="gross">Größer</button><button data-tu="dreh">Drehen</button><button data-tu="weg">Entfernen</button></div>
+    <div id="inselgruppen" role="tablist"></div>
+    <div id="inselding"></div>
+  </footer>
+</section>
+
+<section id="suche" class="tafel" role="dialog" aria-labelledby="suchet">
+  <h2 id="suchet">Skill suchen</h2>
+  <input id="suchfeld" type="search" placeholder="Name oder Wirkung" aria-label="Name oder Wirkung" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div id="filter"><button data-f="frei" aria-pressed="false">Bezahlbar</button><button data-f="mech" aria-pressed="false">Neue Mechaniken</button><button data-f="offen" aria-pressed="false">Unfertig</button></div>
+  <ul id="treffer"></ul>
+  <button id="suchzu" class="haupt">Schließen</button>
+</section>
+
+<section id="buch" class="tafel" role="dialog" aria-labelledby="buchtitel">
+  <h2 id="buchtitel">Logbuch</h2>
+  <div id="reiter" role="tablist"></div>
+  <div id="blatt"></div>
+  <div id="fuss">
+  <div class="reihe"><button id="ton"></button><button id="neu">Von vorn beginnen</button></div>
+  <p id="neufrage" hidden>Wirklich alles löschen? Karten, Dorf, Album, Vorräte, Briefe und deine Insel sind dann weg. <button id="neuja">Ja, alles löschen</button> <button id="neunein">Nein, behalten</button></p>
+  </div>
+  <button id="buchzu" class="haupt">Schließen</button>
+</section>
+
+<section id="halt" class="tafel" role="dialog" aria-labelledby="haltt"><h2 id="haltt">Kurze Pause</h2><p id="halttext">Das Meer wartet auf dich.</p><div class="reihe"><button id="weiter" class="haupt">Weiterfahren</button><button id="heim">Fahrt beenden</button><button id="regeln">Einstellungen</button></div></section>
+<section id="brief" class="tafel" role="dialog" aria-labelledby="brieft"><h2 id="brieft">Eine Flaschenpost</h2><blockquote id="brieftext"></blockquote><button id="briefzu" class="haupt">Ins Logbuch legen</button></section>
+<section id="laden" class="tafel" role="dialog" aria-labelledby="ladent"><h2 id="ladent">Kapitänin Zimt</h2><p>„Alles echt, alles einmalig, und nichts davon war je gestohlen. Jedenfalls nicht lange.“</p><div id="ladenwas"></div><button id="ladenzu" class="haupt">Weiterfahren</button></section>
+<section id="ende" class="tafel" role="dialog" aria-labelledby="endet"><h2 id="endet">Das Licht brennt</h2><p id="endep"></p><p id="endez"></p><button id="endezu" class="haupt">Eine Tasse trinken</button></section>
+
+<script src="preise.js"></script>
+<script src="mehr.js"></script>
+<script src="karte.js"></script>
+<script src="dorf.js"></script>
+<script src="tauch.js"></script>
+<script src="tief.js"></script>
+<script src="welt.js"></script>
+<script src="fern.js"></script>
+<script src="insel.js"></script>
+<script src="zusatz.js"></script>
+<script src="neu.js"></script>
+<script src="grund.js"></script>
+<script src="aqua.js"></script>
+<script src="musik.js"></script>
+<script src="bild.js"></script>
+<script src="plan.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
