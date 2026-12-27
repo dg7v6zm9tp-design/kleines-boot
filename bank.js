@@ -23,20 +23,21 @@ function bankTag(S, s, mal, haul = {}) {
 
 // --- Muskats Sonntagsmarkt: jede Woche sucht er etwas anderes und hat von etwas anderem zu viel
 const MARKTWARE = [['gewuerz', 18], ['fernrohr', 24], ['globus', 30], ['sparschwein', 36]], WINDPREIS = 8;
-const istSonntag = (d = new Date()) => d.getDay() === 0, wocheNr = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
+const istSonntag = (d = spielDatum()) => d.getDay() === 0, wocheNr = (d = spielDatum()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
 const marktArten = S => RES.filter(r => S.ges[r] > 0 && S.eink[r]);
-function marktWoche(S, d = new Date()) { const L = marktArten(S), n = wocheNr(d), z = saatRnd(n * 31 + 7), sucht = L[Math.floor(z() * L.length)], R = L.filter(r => r !== sucht); return { sucht, viel: L.length > 2 ? R[Math.floor(z() * R.length)] : null, ware: MARKTWARE[n % MARKTWARE.length] }; }
+function marktWoche(S, d = spielDatum()) { const L = marktArten(S), n = wocheNr(d), z = saatRnd(n * 31 + 7), sucht = L[Math.floor(z() * L.length)], R = L.filter(r => r !== sucht); return { sucht, viel: L.length > 2 ? R[Math.floor(z() * R.length)] : null, ware: MARKTWARE[n % MARKTWARE.length] }; }
 const marktWert = (S, r) => r === 't' ? TLADUNG : S.eink[r] || 0; // Was eine Ladung davon ausmacht
 // Ein Hin und Her ist nie ein Gewinn: Was er sucht, gibt er nur ungern wieder her.
 const marktKurs = (s, M, von, zu) => s.marktK * (von === M.sucht ? 1.25 : zu === M.sucht ? .7 : 1) * (zu === M.viel ? 1.25 : von === M.viel ? .7 : 1);
 function marktTausch(S, s, M, von, zu, teil) { const w = marktWert(S, von), frei = Math.max(0, s.marktN - S.markt.n), gib = Math.floor(Math.min(hatV(S, von) * teil, frei * w) + 1e-6), lad = w ? gib / w : 0; return { gib, lad, nimm: Math.floor(lad * marktKurs(s, M, von, zu) * marktWert(S, zu)) }; }
 
 // --- Kalender
+function saisonRest(d = spielDatum()) { const s = kalSaison(d); let n = 1; while (kalSaison(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12)) === s) n++; return n; }
 const tageBis = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 const festTag = (n, jahr) => new Date(jahr, Math.floor(n / 100) - 1, n % 100, 12);
-function naechstesFest(d = new Date()) { let b = null; for (const f of FESTE) for (const j of [d.getFullYear(), d.getFullYear() + 1]) { const am = festTag(f.von, j), tage = tageBis(d, am); if (tage > 0 && (!b || tage < b.tage)) b = { f, am, tage }; } return b; }
-function festEnde(f, d = new Date()) { const t = (d.getMonth() + 1) * 100 + d.getDate(), am = festTag(f.bis, d.getFullYear() + (f.bis < f.von && t >= f.von ? 1 : 0)); return { am, tage: tageBis(d, am) }; }
-const naechsterSonntag = (d = new Date()) => { const n = (7 - d.getDay()) % 7; return { am: new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12), tage: n }; };
+function naechstesFest(d = spielDatum()) { let b = null; for (const f of FESTE) for (const j of [d.getFullYear(), d.getFullYear() + 1]) { const am = festTag(f.von, j), tage = tageBis(d, am); if (tage > 0 && (!b || tage < b.tage)) b = { f, am, tage }; } return b; }
+function festEnde(f, d = spielDatum()) { const t = (d.getMonth() + 1) * 100 + d.getDate(), am = festTag(f.bis, d.getFullYear() + (f.bis < f.von && t >= f.von ? 1 : 0)); return { am, tage: tageBis(d, am) }; }
+const naechsterSonntag = (d = spielDatum()) => { const n = (7 - d.getDay()) % 7; return { am: new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12), tage: n }; };
 
 // --- Geldsäckchen am Hafen: jedes macht die nächste Dividende um ein Zehntel größer
 const SACK = 5, SACKJE = .1;

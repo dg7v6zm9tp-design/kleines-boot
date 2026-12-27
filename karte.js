@@ -271,9 +271,9 @@ bau|brett|Richtfest|haus|fl:bau|1|wf|5
 bau1|bau|Baumeisterin|haus|bra:6|3|p|6
 bau2|bau1|Dorffest|note|fl:fest|1|a|8
 bau3|bau2|Stolzes Städtchen|haus|vBau:1|3|a|10
-mk1|brett|Platz am Kai|waage|mkl:2|4|w|6
+mk1|brett|Platz am Kai|waage|mkl:1|4|w|6
 mk2|mk1|Stammkunde|hand|mkk:2|4|p|8
-mk3|mk2|Zweiter Frachtraum|handel|mkl:4|3|s|10
+mk3|mk2|Zweiter Frachtraum|handel|mkl:2|3|s|10
 #Hafenbank
 bank|bau|Hafenbank|bank|fl:bank|1|wf|6
 bk1|bank|Treue Sparer|sparen|bkz:0.3|4|f|7
@@ -302,7 +302,7 @@ jahr|tag2|Vier Jahreszeiten|blatt|fl:jahr|1|fp|6
 fr1|jahr|Blütenpracht|bluete|blu:25|3|f|7
 so1|fr1|Extra Kugel|eis|eit:1|3|p|8
 fr2|so1|Duft von Flieder|bluete|blz:0.5|2|a|9
-jahr2|fr2|Kalenderblatt|kalender|fl:kalender|1|a|10
+jahr2|jahr|Kalenderblatt|kalender|fl:kalender|1|a|8
 he1|jahr|Kürbisernte|kuerbis|kur:30|3|p|7
 wi1|he1|Eisbrecher|flocke|fl:brecher|1|a|8
 wi2|wi1|Gefrorene Schätze|flocke|eif:1|3|a|10
@@ -664,8 +664,8 @@ const NEU = {
   tauch: 'Halte über einer dunklen Stelle mit Blasen, und du springst hinein: Wracks und Höhlen voller Perlen, solange die Luft reicht. Oben bleibt so lange die Zeit stehen.',
   schatz: 'Am Grund jedes Tauchgangs wartet eine Schatztruhe.', stadt: 'Manche Tauchstellen führen jetzt in eine versunkene Stadt. Dort ist alles doppelt so viel wert.',
   qualle: 'Quallen brennen nicht mehr. Sie schenken dir im Vorbeischweben eine Perle.',
-  jahr: 'Alle drei Fahrten wechselt die Jahreszeit. Blüten verlängern den Tag, Eis am Stiel macht flott, im Herbstnebel liegen Kürbisse und in Eisschollen stecken Schätze.',
-  brecher: 'Eisschollen zerspringen schon bei der ersten Berührung.', kalender: 'Such dir die Jahreszeit vor jeder Fahrt selbst aus.',
+  jahr: 'Das Meer folgt jetzt dem Kalender, und jede Ausfahrt ist ein Tag. Blüten verlängern im Frühling den Tag, Eis am Stiel macht im Sommer flott, im Herbstnebel liegen Kürbisse und im Winter stecken Schätze in den Eisschollen.',
+  brecher: 'Eisschollen zerspringen schon bei der ersten Berührung.', kalender: 'Reise dem Wetter hinterher: Such dir vor jeder Fahrt selbst aus, in welche Jahreszeit du segelst.',
   crew: 'Zwei Tiere dürfen mitfahren. Krabbe Zwick zieht gleich ein. Wer an Bord ist, bestimmst du im Logbuch.',
   papagei: 'Neu für die Mannschaft: Pauline hält den Rhythmus.', pelikan: 'Neu für die Mannschaft: Bodo macht Fische wertvoller.', pferd: 'Neu für die Mannschaft: Kringel kennt jede Strömung und findet mehr im Bernstein.', wasch: 'Neu für die Mannschaft: Momo putzt Treibgut blank und handelt mehr Taler heraus.',
   schild: 'Neu für die Mannschaft: Trude hat es nicht eilig. Der Tag dauert länger, dafür fährst du etwas langsamer.', pinguin: 'Neu für die Mannschaft: Frack macht dich schneller und knackt Eisschollen.', eule: 'Neu für die Mannschaft: Schuhu verlängert die Nacht und sieht mehr Sterne.',
@@ -793,7 +793,7 @@ function werte(lv, E = {}) {
     wesT: 125 * (1 + (g('spd') + g('dol') * 4) / 100) * .55 * pc('wst'), wesW: pc('wsw'), wesF: pc('wsf'), wesH: 1 + g('wsh'), freunde: fl.wesen ? WESEN.filter(w => freund(E.wesen || {}, w.id) && (w.id !== 'brumm' || fl.see6)).map(w => w.id) : [],
     angB: .24 * pc('anb'), angF: pc('anf'), angW: pc('anw'), aquaT: fl.aqua ? 1 + Math.floor((E.arten || 0) / 15) + g('aqt') : 0, handC: fl.handel2 ? 1 : fl.handel ? .35 + g('hdc') / 100 : 0, rabatt: 1 - g('hdr') / 100, kurs: 1.25 + g('hdk') / 100,
     akku: 48 + g('akk'), subV: 165 * pc('sbv'), subR: 52 * pc('sbr'), huelle: 700 + g('hul'), schein: pc('sbl'), lichtN: pc('dnd'), quelT: 2 + g('qul'), latW: pc('lgw'), sonR: 380 * pc('snr'), sonC: 6 / pc('snc'), grabN: fl.sonar ? 6 + g('snn') : 0, grabW: pc('vgw'), drohne: g('dro'), droT: pc('drs'),
-    bankZ: (3 + g('bkz')) * (1 + g('bkd') * bauN / 100), bankG: 4 + g('bkg'), marktN: 8 + g('mkl'), marktK: .9 + g('mkk') / 100,
+    bankZ: (3 + g('bkz')) * (1 + g('bkd') * bauN / 100), bankG: 4 + g('bkg'), marktN: 4 + g('mkl'), marktK: .9 + g('mkk') / 100,
     grossN: fl.greif ? 4 + g('grn') : 0, grossW: pc('grw'), grossT: pc('grs'), tfisch: fl.tfisch ? 4 + g('tfn') : 0, assel: fl.assel ? 1 + g('asn') : 0, asselW: pc('asw'), liftT: 4 * pc('lfw')
   };
 }
