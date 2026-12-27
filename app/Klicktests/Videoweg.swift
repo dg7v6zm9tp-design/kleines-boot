@@ -19,7 +19,7 @@ final class Videoweg: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launchEnvironment = ["KB_STAND": try String(contentsOf: u, encoding: .utf8)].merging(mehr) { $1 }
         app.launch()
-        let weiter = knopf("Weiter"), wind = app.webViews.buttons["Rückenwind"]
+        let weiter = knopf("Weiter"), wind = ding("Rückenwind")
         // Der Simulator zeichnet auf den Prüfrechnern sehr langsam: Geduld, und notfalls noch einmal tippen
         for _ in 0..<4 where !wind.exists {
             if weiter.exists && weiter.isHittable { weiter.tap() }
@@ -29,8 +29,13 @@ final class Videoweg: XCTestCase {
         XCTAssertTrue(wind.exists)
     }
 
+    /// Sucht nach der Beschriftung: Knöpfe mit An/Aus-Zustand sind für iOS Schalter, keine Knöpfe
+    private func ding(_ name: String) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
+    }
+
     private func knopf(_ name: String) -> XCUIElement {
-        let k = app.webViews.buttons[name].firstMatch
+        let k = ding(name)
         XCTAssertTrue(k.waitForExistence(timeout: 60), name)
         return k
     }
@@ -65,9 +70,7 @@ final class Videoweg: XCTestCase {
     func testEinstellungen() throws {
         try starte()
         knopf("Logbuch").tap()
-        let reiter = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Einstellungen'")).firstMatch
-        XCTAssertTrue(reiter.waitForExistence(timeout: 10))
-        reiter.tap()
+        knopf("Einstellungen").tap()
         bild("Einstellungen")
         knopf("Datenschutz").tap()
         XCTAssertTrue(app.buttons["Fertig"].waitForExistence(timeout: 10))
