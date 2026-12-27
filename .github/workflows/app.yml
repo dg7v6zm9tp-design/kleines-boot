@@ -1,0 +1,100 @@
+# Baut die iPhone-App auf einem Mac bei GitHub und prüft sie im Simulator. Startet von Hand unter "Actions".
+name: App prüfen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: app
+env:
+  XB: -project KleinesBoot.xcodeproj -scheme KleinesBoot -clonedSourcePackagesDirPath pakete
+jobs:
+  simulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [Tests, Klicktests/Videoweg/testVideoOhneEinwilligungspflicht, Klicktests/Videoweg/testEinwilligungInEuropa, Klicktests/Videoweg/testEinstellungen]
+    runs-on: macos-26-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator starten
+        run: |
+          plutil -lint Info.plist Quelle/PrivacyInfo.xcprivacy KleinesBoot.xcodeproj/project.pbxproj
+          # iOS 26.2: Apples simulierter Laden für Käufe ist in den Simulatoren danach gestört
+          xcrun simctl list runtimes | grep iOS
+          GERAET=$(xcrun simctl list devices available | sed -n '/-- iOS 26.2 --/,/-- iOS 26.4/p' | grep -E "iPhone 17 Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "GERAET=$GERAET" >> "$GITHUB_ENV"
+          xcrun simctl boot "$GERAET"
+      - name: Bauen
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing $XB -destination "id=$GERAET" -derivedDataPath bau CODE_SIGN_IDENTITY=- 2>&1 | tee bau.log | grep -E "error:|warning:.*(Quelle|Tests)|BUILD" | sort -u | head -40
+      - name: Simulator wach
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "$GERAET" | tail -3
+      - name: Prüfen
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building $XB -destination "id=$GERAET" -derivedDataPath bau -only-testing:${{ matrix.test }} -resultBundlePath lauf.xcresult 2>&1 | tee lauf.log | grep --line-buffered -E "Test Case|error:|Kauf |skipped|Executed|FAILED|SUCCEEDED"
+      - name: Bilder ins Protokoll
+        if: always()
+        run: |
+          mkdir -p bilder
+          xcrun simctl io "$GERAET" screenshot bilder/zuletzt.png || true
+          xcrun xcresulttool export attachments --path lauf.xcresult --output-path bilder || true
+          for f in pakete/artifacts/*/*/*.xcframework/ios-arm64/*.framework/PrivacyInfo.xcprivacy; do echo "MANIFEST $f"; plutil -convert json -o - "$f"; echo; done
+          python3 - <<'PY' || true
+          import json, os
+          n = 0
+          for t in json.load(open('bilder/manifest.json')):
+              for a in t['attachments']:
+                  alt = 'bilder/' + a['exportedFileName']; name = a['suggestedHumanReadableName']; art = os.path.splitext(alt)[1]; n += 1
+                  if art == '.png': os.rename(alt, 'bilder/%02d-%s.png' % (n, name.split('_')[0].replace(' ', '-')))
+                  if art == '.mp4': os.rename(alt, 'bilder/film.mp4')
+          PY
+          cat > /tmp/film.swift <<'SW'
+          import AVFoundation
+          import AppKit
+          let a = AVURLAsset(url: URL(fileURLWithPath: "bilder/film.mp4")), d = CMTimeGetSeconds(a.duration), g = AVAssetImageGenerator(asset: a)
+          g.maximumSize = CGSize(width: 700, height: 700)
+          for i in 0..<10 { if let c = try? g.copyCGImage(at: CMTime(seconds: d * (Double(i) + 0.5) / 10, preferredTimescale: 600), actualTime: nil) { try? NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "bilder/film-\(i)-\(Int(d * (Double(i) + 0.5) / 10))s.png")) } }
+          SW
+          [ -f bilder/film.mp4 ] && xcrun swift /tmp/film.swift || true
+          for f in bilder/*.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "$f.jpg" > /dev/null 2>&1 || continue; echo "BILD $(basename "$f" .png)"; base64 -b 180 -i "$f.jpg"; echo "ENDE"; done
+          for f in $(ls bilder/*.txt 2>/dev/null | tail -1); do head -c 6000 "$f"; done
+          tail -40 lauf.log | cut -c1-300
+  laden:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26-intel, xcode-27]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ohne Angaben muss der Bau scheitern
+        run: |
+          xcodebuild -version
+          printf '{"name":"","land":"Deutschland"}' > ../recht/angaben.json
+          if xcodebuild archive $XB CODE_SIGNING_ALLOWED=NO -destination "generic/platform=iOS" -archivePath leer > leer.log 2>&1; then echo "::error::Bau ohne Angaben ging durch"; exit 1; fi
+          grep -E "angaben.json.*error:" leer.log | sort -u
+      - name: Mit Angaben muss er gelingen
+        run: |
+          printf '{"name":"Probe","strasse":"Weg 1","plz_ort":"00000 Ort","land":"Deutschland","email":"probe@example.org","admob_app_id":"ca-app-pub-1234567890123456~1234567890","admob_video_id":"ca-app-pub-1234567890123456/1234567890"}' > ../recht/angaben.json
+          xcodebuild archive $XB CODE_SIGNING_ALLOWED=NO -destination "generic/platform=iOS" -archivePath voll > voll.log 2>&1 || { grep -E "error:" voll.log | sort -u | head -20; exit 1; }
+          APP=voll.xcarchive/Products/Applications/KleinesBoot.app
+          plutil -p "$APP/Info.plist" | grep -vE "SKAdNetworkIdentifier|=> \{|^ +\}"
+          ls "$APP" "$APP/web"; du -sh "$APP"; find "$APP" -name "*.xcprivacy" -o -path "*Frameworks/*" | head -20
+          grep -E "warning:" voll.log | sort -u | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laden-${{ matrix.mac }}
+          path: app/*.log
+          retention-days: 5

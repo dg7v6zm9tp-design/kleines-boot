@@ -1,0 +1,17 @@
+{
+  "_hinweis": "Nur hier ausfüllen, immer zwischen die Anführungszeichen. Alles in dieser Datei ist öffentlich, denn Impressum und Datenschutz müssen es sein. Ohne diese Angaben baut Xcode keine Fassung für den App Store.",
+
+  "name": "",
+  "strasse": "",
+  "plz_ort": "",
+  "land": "Deutschland",
+  "email": "",
+
+  "_freiwillig": "Leer lassen, was es nicht gibt.",
+  "telefon": "",
+  "umsatzsteuer_id": "",
+
+  "_admob": "Die App-ID enthält eine Tilde (~), die ID des Anzeigenblocks einen Schrägstrich (/).",
+  "admob_app_id": "",
+  "admob_video_id": ""
+}
