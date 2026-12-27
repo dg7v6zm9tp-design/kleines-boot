@@ -1,3 +1,4 @@
+import StoreKit
 import StoreKitTest
 import WebKit
 import XCTest
@@ -55,6 +56,8 @@ final class BootTests: XCTestCase {
         laden.resetToDefaultState()
         laden.clearTransactions()
         laden.disableDialogs = true
+        let waren = try await Product.products(for: Laden.ids.map { Laden.vorne + $0 })
+        XCTAssertEqual(waren.count, 3, "Der simulierte Laden liefert keine Produkte")
         let vc = try await spiel()
         let preis = try await js("await KleinesBootApp.laden(); return KleinesBootApp.preis('werbefrei')", vc) as? String
         XCTAssertTrue(preis?.contains("4,99") == true || preis?.contains("4.99") == true, preis ?? "kein Preis")
