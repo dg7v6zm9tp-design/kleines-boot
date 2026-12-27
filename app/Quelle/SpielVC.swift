@@ -60,6 +60,13 @@ final class SpielVC: UIViewController {
         case "wahl":
             await Werbung.shared.wahl(von: self)
             return nil
+        case "rangstand": return await Rangliste.shared.stand(von: self).rawValue
+        case "rangmit": return await Rangliste.shared.mit(m["an"] as? Bool ?? false, von: self).rawValue
+        case "rangmelde": return await Rangliste.shared.melde(m["punkte"] as? Int ?? 0)
+        case "ranghole": return try await Rangliste.shared.hole(freunde: m["freunde"] as? Bool ?? false)
+        case "rangauf":
+            Rangliste.shared.zeige(von: self)
+            return nil
         case "seite":
             if let s = Blatt(name: m["name"] as? String ?? "") { present(UINavigationController(rootViewController: s), animated: true) }
             return nil

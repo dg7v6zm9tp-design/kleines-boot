@@ -12,12 +12,12 @@ final class Videoweg: XCTestCase {
         add(a)
     }
 
-    private func starte(_ mehr: [String: String] = [:]) throws {
+    private func starte(_ mehr: [String: String] = [:], rang: Bool = false) throws {
         continueAfterFailure = false
         executionTimeAllowance = 600
         let u = try XCTUnwrap(Bundle(for: Videoweg.self).url(forResource: "stand", withExtension: "json"))
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + (rang ? [] : ["-Rangliste", "NO"]) // Nur ein Test meldet sich bei Game Center
         app.launchEnvironment = ["KB_STAND": try String(contentsOf: u, encoding: .utf8)].merging(mehr) { $1 }
         app.launch()
         let weiter = knopf("Weiter"), wind = ding("Rückenwind")
@@ -77,10 +77,12 @@ final class Videoweg: XCTestCase {
         // Zu Googles Test-Kennung gehört eine eigene Erklärseite vor Apples Frage. Für die echte App wird keine angelegt.
         let weiter = google(["Continue", "Weiter"])
         warte(90, auf: [frage, keinVideo, weiter])
-        if weiter.exists, !frage.exists {
-            bild("Googles Erklärung")
-            weiter.tap()
-            warte(60, auf: [frage, keinVideo])
+        // Der Knopf ist schon zu finden, bevor man ihn sieht. Ein zu frühes Tippen geht verloren.
+        for n in 0..<5 where weiter.exists && !frage.exists {
+            sleep(4)
+            if n == 0 { bild("Googles Erklärung") }
+            if weiter.exists, weiter.isHittable, !frage.exists { weiter.tap() }
+            warte(20, auf: [frage, keinVideo])
         }
         bild("Apple-Frage")
         XCTAssertTrue(frage.exists, "Apples Frage zum Verfolgen kam nicht")
@@ -102,8 +104,9 @@ final class Videoweg: XCTestCase {
         let ende = Date().addingTimeInterval(60)
         while Date() < ende, !keinVideo.exists, !frage.exists { sleep(1) }
         bild("Nach dem Ablehnen")
-        XCTAssertFalse(nein.exists, "Das Einwilligungsfenster ging nicht zu")
+        // Googles Fenster bleibt für den Test auffindbar, auch wenn es längst zu ist. Darum zählt, was danach geschieht.
         XCTAssertFalse(frage.exists, "Apples Frage kam trotz Ablehnung")
+        XCTAssertFalse(laedt.exists, "Das Video lädt nach einer Minute noch")
     }
 
     func testEuropaEinwilligungAendern() throws {
@@ -111,12 +114,33 @@ final class Videoweg: XCTestCase {
         knopf("Logbuch").tap()
         knopf("Einstellungen").tap()
         let aendern = knopf("Einwilligung für Videos")
-        if !aendern.isHittable { app.swipeUp() }
+        sleep(3)
+        // Der Knopf liegt anfangs halb unter „Schließen“: erst die Seite hochschieben
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        sleep(2)
+        bild("Vor dem Ändern")
         aendern.tap()
         let nein = google(["Do not consent", "Nicht einwilligen"])
         warte(90, auf: [nein, app.alerts.firstMatch])
         bild("Einwilligung ändern")
         XCTAssertTrue(nein.exists, "Die Einwilligung ließ sich nicht noch einmal öffnen")
+    }
+
+    /// Auf den Prüfrechnern ist niemand bei Game Center angemeldet. Die App muss das freundlich sagen und weiterlaufen.
+    func testBestenliste() throws {
+        try starte(rang: true)
+        knopf("Logbuch").tap()
+        knopf("Bestenliste").tap()
+        let mit = knopf("Mitmachen")
+        sleep(2)
+        bild("Bestenliste")
+        mit.tap()
+        let nochmal = ding("Noch einmal versuchen")
+        warte(60, auf: [nochmal, app.navigationBars.firstMatch])
+        sleep(5)
+        bild("Bestenliste nach Mitmachen")
+        XCTAssertFalse(mit.exists && mit.isHittable, "Mitmachen blieb ohne Wirkung")
+        XCTAssertEqual(app.state, .runningForeground)
     }
 
     func testEinstellungen() throws {

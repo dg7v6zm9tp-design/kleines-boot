@@ -25,6 +25,7 @@ Fahr hinaus, sammle, was das Meer dir schenkt, und zeichne damit eine Seekarte, 
 • Ein Hafendorf, das mit dir wächst, und eine Insel, die du selbst einrichtest
 • Meereswesen, die zu Freunden werden
 • Ein Kalender mit Jahreszeiten und vier Festen. Jede Ausfahrt ist ein Tag
+• Eine weltweite Bestenliste für deinen Fortschritt, wenn du magst: über Game Center, freiwillig
 • Drei Spielstände auf einem Gerät
 • Spielbar ohne Internet und ohne Konto
 
@@ -58,6 +59,22 @@ Alle drei: Typ „Nicht verbrauchbar“, Sprache Deutsch.
 
 Als Bild für die Prüfung reicht bei jedem Kauf `laden/pruefung-kiosk.png`.
 
+## Bestenliste
+
+| Feld | Eintrag |
+|---|---|
+| Art | klassische Bestenliste |
+| Kennung (Leaderboard ID) | `kleinesboot.fortschritt` |
+| Referenzname | Fortschritt |
+| Format | ganze Zahl |
+| Wertung | bester Wert („Best Score“) |
+| Sortierung | von hoch nach niedrig („High to Low“) |
+| Grenzen | 1 bis 1000000 |
+| Sprache | Deutsch, Anzeigename „Fortschritt“ |
+| Einheit | Einzahl „Punkt“, Mehrzahl „Punkte“ |
+
+Ein Bild ist nicht nötig. Die Grenzen halten nur grob geschummelte Werte fern. Mach sie später nicht enger: Apple löscht dann alles, was darüber liegt.
+
 ## Notiz für die Prüfung
 
 ```
@@ -70,6 +87,8 @@ In-app purchases (3 non-consumables): after 10 trips, open "Logbuch" (top right)
 Rewarded videos are strictly optional. From the 5th trip on, tap "Ladung verdoppeln" (double the cargo) at the end of a trip. The first tap starts this order: consent form (EEA, UK, Switzerland), then the App Tracking Transparency prompt, then the video. Nothing is requested before that first tap. If someone declines consent in the consent form, the tracking prompt is not shown.
 
 AdMob only finishes its app review once the app is live on the App Store. Until then a video may not be available. The app then shows a short message ("Gerade ist kein Video da") and the game remains fully playable.
+
+The leaderboard (Game Center, overall progress) is optional. After 3 trips, open "Logbuch" > "Bestenliste" and tap "Mitmachen" (join). Before that tap the app does not contact Game Center. "Nicht mehr mitmachen" stops it again. There are no prizes or rewards.
 
 Privacy policy, imprint and support: "Logbuch" > "Einstellungen".
 ```

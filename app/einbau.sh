@@ -33,6 +33,8 @@ echo "$VIDEO" | grep -Eq '^ca-app-pub-[0-9]{16}/[0-9]{10}$' || sag "admob_video_
 case "$APP$VIDEO" in *3940256099942544*) sag "In recht/angaben.json stehen Googles Test-IDs. Für den App Store brauchst du deine eigenen" ;; esac
 
 if [ "$FEHLT" = 1 ] && [ "$ART" = "error" ]; then exit 1; fi
+# KB_MUSTER=JA lässt beim Prüfen Googles Beispiel-Kennung stehen, die schon in Info.plist steht
+if [ "$CONFIGURATION" = "Debug" ] && [ "${KB_MUSTER:-}" = "JA" ]; then exit 0; fi
 if echo "$APP" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$'; then
   /usr/libexec/PlistBuddy -c "Set :GADApplicationIdentifier $APP" "$PLIST"
 fi
