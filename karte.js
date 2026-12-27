@@ -40,6 +40,10 @@ const ICON = {
   note: 'M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0z M9 18V5l10-2v12 M19 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0z',
   kompass: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M15.500 8.500l-2 5-5 2 2-5z',
   hand: 'M4 8h15l-4-4 M20 16H5l4 4',
+  bank: 'M3 9.500l9-6 9 6z M5.500 12.500v5 M10 12.500v5 M14 12.500v5 M18.500 12.500v5 M3 20.500h18',
+  sparen: 'M5 12.500c0-3.500 3-5.500 7-5.500s7 2 7 5.500c0 2-1 3-2 4V20h-3v-2h-4v2H7v-3.500c-1-1-2-2-2-4z M19 11h2v3h-2.500 M9.500 9.500c1.500-.8 3.500-.8 5 0 M8.500 12h.01 M11 4.500a1.500 1.500 0 1 0 2 0',
+  tresor: 'M4 4h16v15H4z M12 8a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7z M12 6.500V8 M12 15v1.500 M15.500 11.500H17 M7 11.500h1.500 M7 19v2 M17 19v2',
+  waage: 'M12 4v16 M8 20h8 M5 7h14 M5 7l-3 7c1.500 2 4.500 2 6 0z M19 7l-3 7c1.500 2 4.500 2 6 0z',
   l: 'M12 2c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7c2 1 3 2 3.500 4c1-3 1-6 .5-9z M12 20a2.500 2.500 0 0 0 2.500-2.500',
   brett: 'M4 4h16v13H4z M8 17v4 M16 17v4 M7.500 7.500h4v5h-4z M14 8h3 M14 11h3',
   haus: 'M4 11l8-7 8 7 M6 9.500V20h12V9.500 M10 20v-6h4v6',
@@ -267,6 +271,20 @@ bau|brett|Richtfest|haus|fl:bau|1|wf|5
 bau1|bau|Baumeisterin|haus|bra:6|3|p|6
 bau2|bau1|Dorffest|note|fl:fest|1|a|8
 bau3|bau2|Stolzes Städtchen|haus|vBau:1|3|a|10
+mk1|brett|Platz am Kai|waage|mkl:2|4|w|6
+mk2|mk1|Stammkunde|hand|mkk:2|4|p|8
+mk3|mk2|Zweiter Frachtraum|handel|mkl:4|3|s|10
+#Hafenbank
+bank|bau|Hafenbank|bank|fl:bank|1|wf|6
+bk1|bank|Treue Sparer|sparen|bkz:0.3|4|f|7
+bk2|bank|Dicke Tresortür|tresor|bkg:1|4|w|7
+bk3|bk2|Talerkonto|taler|fl:bktaler|1|p|8
+bk4|bk1|Dauerauftrag|kalender|fl:bkauto|1|p|8
+bk5|bk4|Dorfanteile|haus|bkd:1|3|a|9
+bk6|bk5|Offene Geldsäckchen|sparen|fl:bksack|1|a|10
+bk7|bk3|Zahltag am Sonntag|kalender|fl:bksonntag|1|s|10
+bk8|bk2|Goldene Schließfächer|tresor|bkg:1|3|a|10
+bk9|bk6|Stille Reserve|bank|bkz:0.3|3|s|11
 #Tauchgründe
 tau|ott|Taucherhelm|helm|fl:tauch|1|fp|7
 ta1|tau|Tiefer Atemzug|blase|luf:3|3|p|7
@@ -401,6 +419,9 @@ wo2|wo1|Goldene Fracht|w|vW:80|4|p|17
 wo3|wo2|Königliche Fracht|w|mW:2|1|s|18
 wo4|wo1|Himmelsdrift|strom|den:12|4|f|17
 wo5|wo4|Überall Schätze|w|vW:100|4|l|18
+wbank|wo1|Wolkenbank|bank|fl:wbank|1|l|16
+wb1|wbank|Himmlische Dividende|sparen|bkz:0.3|3|l|18
+wb2|wbank|Tresor über den Wolken|tresor|bkg:1|3|a|17
 ha4|zu2|Fliegende Händlerin|handel|fl:handel2|1|l|18
 #Wolkentiefe
 wow|ida|Wolkenwal|wal|fl:wolkenwal|1|fs|15
@@ -516,6 +537,8 @@ ug4|ug3|Noch ein Brocken|greif|grn:1|3|d|23
 ug5|ug4|Kran am Bug|greif|grw:60|4|d|24
 ug6|ug5|Nichts bleibt liegen|greif|grn:1|3|d|25
 ug15|ug6|Schatzmeisterin|taler|tal:1|2|d|25
+sbank|ug3|Sandbank|bank|fl:sbank|1|d|23
+sbk1|sbank|Muschelgeld|tresor|bkg:2|2|d|24
 ug7|ug2|Perlen der Nacht|p|vP:100|4|d|22
 ug8|ug7|Riesenmuschel|p|mP:2|1|d|23
 ug9|ug8|Perlengrotte|p|vP:150|4|d|24
@@ -590,7 +613,8 @@ const WIRK = {
   mdb: n => `+${zahl(n)} % auf alles je Medaille`, hdc: pz('Chance auf das Händlerschiff'), hdr: n => `−${zahl(n)} % Preise bei Kapitänin Zimt`, hdk: pz('besserer Tauschkurs'),
   sbv: pz('Fahrt unter Wasser'), akk: n => `+${zahl(n)} s Strom`, hul: n => `+${zahl(n / 10)} m Tauchtiefe`, qul: n => `+${zahl(n)} s Strom je heißer Quelle`, sbr: pz('Reichweite des U-Boots'), vD: pz('Tiefenlicht-Wert'), dnd: pz('Tiefenlichter'), sbl: pz('Scheinwerfer'), lgw: pz('Wert der Grundlaternen'),
   snr: pz('Sonarweite'), snc: pz('Tempo beim Aufladen des Sonars'), snn: n => `+${zahl(n)} vergrabene Schätze`, vgw: pz('Wert vergrabener Schätze'), dro: n => `+${zahl(n)} Drohnen`, drs: pz('Drohnentempo'),
-  grw: pz('Wert großer Fundstücke'), grs: pz('Tempo des Greifarms'), grn: n => `+${zahl(n)} große Fundstücke`, tfn: n => `+${zahl(n)} Laternenschwärme`, asn: n => `+${zahl(n)} Asseln`, asw: pz('Wert der Asselgeschenke'), lfw: pz('Dauer des Quallenlifts')
+  grw: pz('Wert großer Fundstücke'), grs: pz('Tempo des Greifarms'), grn: n => `+${zahl(n)} große Fundstücke`, tfn: n => `+${zahl(n)} Laternenschwärme`, asn: n => `+${zahl(n)} Asseln`, asw: pz('Wert der Asselgeschenke'), lfw: pz('Dauer des Quallenlifts'),
+  bkz: n => `+${zahl(n)} % Dividende je Fahrt`, bkg: n => `+${zahl(n)} ${n === 1 ? 'Ladung' : 'Ladungen'} Platz im Tresor`, bkd: n => `+${zahl(n)} % höhere Dividende je Ausbaustufe im Hafen`, mkl: n => `Händler Muskat tauscht sonntags +${zahl(n)} Ladungen`, mkk: n => `+${zahl(n)} % besserer Kurs auf dem Sonntagsmarkt`
 };
 const MULN = { mW: 'Treibgut', mF: 'Fisch', mP: 'Perlen', mA: 'Bernstein', mS: 'Sternlicht', mL: 'Morgenlicht', mD: 'Tiefenlicht', mAll: 'Alles' };
 
@@ -631,6 +655,10 @@ const NEU = {
   flut: 'Lass die Flut herein: Sie nimmt deine Vorräte mit und lässt dafür einen dauerhaften Bonus auf alles da. Die Karte bleibt, wie sie ist.',
   strandgut: 'Auf der ersten Fahrt nach einer Flut zählt alles doppelt.',
   auftrag: 'Die Leute im Dorf bitten dich um kleine Gefallen. Jeder erfüllte Auftrag bringt Taler und 10 % mehr Ladung.',
+  bank: 'Frau Groschen eröffnet die Hafenbank. Zahl ein, was du gerade nicht brauchst: Nach jeder Fahrt fällt dafür Dividende ab. Abheben kannst du jederzeit.',
+  bktaler: 'Die Hafenbank nimmt jetzt auch Taler an und zahlt darauf Dividende in Talern.', bkauto: 'Auf Wunsch wandert ein Teil jeder Ladung von selbst aufs Konto, und die Dividende gleich hinterher.',
+  bksack: 'Frau Groschen bekommt die Säcke nicht mehr zu. Bei jeder Ausfahrt übers Wasser treiben fünf Geldsäckchen am Hafen, und jedes macht die nächste Dividende um 10 % größer.', bksonntag: 'Sonntags zahlt die Hafenbank die doppelte Dividende.',
+  wbank: 'Eine Wolkenbank mit Schalter und Klingel. Dein Konto nimmt jetzt auch Morgenlicht an.', sbank: 'Eine Sandbank mit Tresor. Dein Konto nimmt jetzt auch Tiefenlicht an.',
   bau: 'Mit Talern baust du den Hafen aus. Jedes Haus hilft dir auf See, und man sieht das Dorf wachsen.',
   fest: 'Sind alle Zettel einer Fahrt erledigt, feiert das Dorf: 10 Sekunden zählt alles doppelt.',
   tauch: 'Halte über einer dunklen Stelle mit Blasen, und du springst hinein: Wracks und Höhlen voller Perlen, solange die Luft reicht. Oben bleibt so lange die Zeit stehen.',
@@ -765,6 +793,7 @@ function werte(lv, E = {}) {
     wesT: 125 * (1 + (g('spd') + g('dol') * 4) / 100) * .55 * pc('wst'), wesW: pc('wsw'), wesF: pc('wsf'), wesH: 1 + g('wsh'), freunde: fl.wesen ? WESEN.filter(w => freund(E.wesen || {}, w.id) && (w.id !== 'brumm' || fl.see6)).map(w => w.id) : [],
     angB: .24 * pc('anb'), angF: pc('anf'), angW: pc('anw'), aquaT: fl.aqua ? 1 + Math.floor((E.arten || 0) / 15) + g('aqt') : 0, handC: fl.handel2 ? 1 : fl.handel ? .35 + g('hdc') / 100 : 0, rabatt: 1 - g('hdr') / 100, kurs: 1.25 + g('hdk') / 100,
     akku: 48 + g('akk'), subV: 165 * pc('sbv'), subR: 52 * pc('sbr'), huelle: 700 + g('hul'), schein: pc('sbl'), lichtN: pc('dnd'), quelT: 2 + g('qul'), latW: pc('lgw'), sonR: 380 * pc('snr'), sonC: 6 / pc('snc'), grabN: fl.sonar ? 6 + g('snn') : 0, grabW: pc('vgw'), drohne: g('dro'), droT: pc('drs'),
+    bankZ: (3 + g('bkz')) * (1 + g('bkd') * bauN / 100), bankG: 4 + g('bkg'), marktN: 8 + g('mkl'), marktK: .9 + g('mkk') / 100,
     grossN: fl.greif ? 4 + g('grn') : 0, grossW: pc('grw'), grossT: pc('grs'), tfisch: fl.tfisch ? 4 + g('tfn') : 0, assel: fl.assel ? 1 + g('asn') : 0, asselW: pc('asw'), liftT: 4 * pc('lfw')
   };
 }

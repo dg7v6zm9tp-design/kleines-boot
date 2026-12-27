@@ -93,7 +93,7 @@ const Bild = (() => {
         g.fillStyle = schatten; g.fillRect(-7, r - 12, 26, 44); g.fillStyle = '#8d5a33'; g.fillRect(-11, r - 18, 22, 48); g.fillStyle = '#c08a57'; for (let k = 0; k < 8; k++) g.fillRect(-11, r - 18 + k * 6, 22, 4.6); g.fillStyle = '#6d4224'; for (const [a, b] of [[-13, r + 2], [9, r + 2], [-13, r + 25], [9, r + 25]]) g.fillRect(a, b, 4, 9);
         const L = [[-14, () => turm(g, -34 * k, -14 * k, 1.35 + .13 * (bau.linse || 0))], [-34, () => baum(g, 48 * k, -34 * k, 1.1, F, bA)], [-52, () => baum(g, 12 * k, -46 * k, 1, F, bA)], [-26, () => haus(g, 14 * k, -26 * k, 1.25, '#3f7fa6')], [-4, () => haus(g, 44 * k, -6 * k, 1.25, ROT)], [12, () => haus(g, 14 * k, 10 * k, 1.35, '#e0893a')], [34, () => haus(g, -24 * k, 34 * k, 1.2, '#4f9a72')]];
         if (!bau.markt) L.push([28, () => baum(g, 42 * k, 28 * k, .95, F, bA)]); for (const [id, y] of [['juwel', -62], ['gast', -53], ['stube', -17], ['werk', 17], ['halle', 21], ['baeck', 43], ['markt', 44]]) L.push([y, () => Zusatz.hafenHaus(g, id, r, bau[id])]);
-        L.sort((a, b) => a[0] - b[0]).forEach(q => q[1]()); if (kleid) Feste.hafen(g, kleid, k, r);
+        if (W0.bankHaus) L.push([6, () => Bank.haus(g, r)]); L.sort((a, b) => a[0] - b[0]).forEach(q => q[1]()); if (kleid) Feste.hafen(g, kleid, k, r);
       } else if (i.art === 1) { baum(g, -20, -10, 1.15, F, bA); baum(g, 6, -20, 1.3, F, bA); baum(g, 20, 4, 1.05, F, bA); baum(g, -8, 12, 1.2, F, bA); }
       else if (i.art === 2) { for (const [x, y, m] of [[-10, 4, 16], [10, -4, 19], [2, 14, 11]]) { g.fillStyle = '#77858c'; g.beginPath(); g.moveTo(x - m, y + 4); g.lineTo(x - m * .5, y - m); g.lineTo(x + m * .4, y - m * 1.1); g.lineTo(x + m, y + 4); g.fill(); g.fillStyle = '#a9b6ba'; g.beginPath(); g.moveTo(x - m, y + 4); g.lineTo(x - m * .5, y - m); g.lineTo(x + m * .1, y - m * .5); g.lineTo(x - m * .1, y + 4); g.fill(); } baum(g, -20, 18, .8, F, bA); }
       else if (i.art === 3) { haus(g, -18, -10, 1.2, ROT); haus(g, 14, -20, 1.1, '#3f7fa6'); haus(g, 12, 10, 1.25, '#e0893a'); baum(g, -12, 22, 1, F, bA); baum(g, 36, -8, .9, F, bA); }
@@ -138,6 +138,7 @@ const Bild = (() => {
     else if (e.t === 'schatz') spritz(e.x || W.tauch.x, e.y || W.tauch.y, 34, '#ffe07a', 170, 4);
     else if (e.t === 'bild') for (const o of e.st) spritz(o.x, o.y, 12, '#ffe9a0', 130, 3.5);
     else if (e.t === 'auftrag' || e.t === 'fest') for (const f of ['#ffe07a', '#ff8fb0', '#8fe0d8']) spritz(W.tauch ? W.tauch.x : W.b.x, W.tauch ? W.tauch.y : W.b.y, e.t === 'fest' ? 24 : 9, f, 200, 4);
+    else if (e.t === 'sack') { spritz(e.x, e.y, 11, '#ffcf4a', 140, 3.5); text.push({ x: e.x, y: e.y - 26, t: -.2, s: 'Dividende +10 %', f: '#ffe07a', g: 1 }); }
     else if (e.t === 'festding') spritz(e.x, e.y, 9, '#ffe07a', 130, 3.5);
     else if (e.t === 'festgabe') { for (const f of ['#ffe07a', '#ff8fb0']) spritz(e.x, e.y, 8, f, 150, 3.5); text = text.filter(q => !q.fest); text.push({ x: e.x, y: e.y - 34, t: -.2, s: `${e.n} von ${FESTVOLL}`, f: '#fff', g: 1, fest: 1 }); }
     else if (e.t === 'festrar') for (const f of ['#ffe07a', '#ff8fb0', '#8fe0d8']) spritz(e.x, e.y, 14, f, 210, 4.5);
@@ -201,13 +202,13 @@ const Bild = (() => {
     if (W.wal) walB(W.wal);
     for (const q of W.strudel) if (sicht(q.x, q.y, 180)) { const al = Math.min(1, q.t, 9 - q.t); c.strokeStyle = F.schaum; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { c.globalAlpha = al * (.55 - i * .1); c.lineWidth = 4 - i * .6; c.beginPath(); for (let k = 0; k <= 20; k++) { const r = 14 + i * 9 + k * 3.600, w = i * TAU / 4 + k * .13 - T * 2; c.lineTo(q.x + Math.cos(w) * r, q.y + Math.sin(w) * r * .9); } c.stroke(); } c.globalAlpha = 1; }
 
-    Zusatz.unten(c, W, T, F, sicht, ring); Neu.unten(c, W, T, sicht, ring); Feste.unten(c, W, T, sicht);
+    Zusatz.unten(c, W, T, F, sicht, ring); Neu.unten(c, W, T, sicht, ring); Feste.unten(c, W, T, sicht); Bank.unten(c, W, T, sicht);
     // Kielwasser
     spur += dt * Math.min(260, b.v); if (spur > 5 && b.v > 14) { spur = 0; for (const q of [-1, 1]) gischt.push({ x: b.x - Math.cos(b.a) * 24 - Math.sin(b.a) * 8 * q, y: b.y - Math.sin(b.a) * 24 + Math.cos(b.a) * 8 * q, vx: -Math.sin(b.a) * 17 * q, vy: Math.cos(b.a) * 17 * q, t: Math.random() * .25, r: .6 + Math.random() * 1.1 }); }
     const leucht = W.nacht && s.fl.plankton; for (const g of gischt) { g.t += dt; g.x += g.vx * dt; g.y += g.vy * dt; const q = 1 - g.t / 1.7; if (q <= 0) continue; c.fillStyle = leucht ? '#7dffe2' : F.schaum; c.globalAlpha = q * (leucht ? .7 : .36); kreis(c, g.x, g.y, (2 + g.t * 5) * g.r); c.fill(); } gischt = gischt.filter(g => g.t < 1.7); c.globalAlpha = 1;
 
     // Inseln
-    const see0 = X ? 0 : W.seeNr, key = [see0, W.saison, s.hafenR, W.eigenNr || 0, W.hafen, JSON.stringify(W.bau || 0)].join(); if (key !== IBk || IB.size > 50) { IBk = key; IB.clear(); }
+    const see0 = X ? 0 : W.seeNr, key = [see0, W.saison, s.hafenR, W.eigenNr || 0, W.hafen, W.bankHaus, JSON.stringify(W.bau || 0)].join(); if (key !== IBk || IB.size > 50) { IBk = key; IB.clear(); }
     W.inseln.forEach((i, n) => {
       if (!sicht(i.x, i.y, i.r + 80)) return; const id = i.fern ? i.id : i.eigen ? 'eigen' : i.art; let m = IB.get(id); if (!m) IB.set(id, m = insel(i, see0, W.saison, W.bau || {}, W)); setz(m, i.x, i.y);
       c.save(); c.translate(i.x, i.y); const q = (T * .22 + n * .3) % 1; c.strokeStyle = F.schaum; c.lineWidth = 3; c.globalAlpha = Math.sin(q * Math.PI) * .8; m.form(c, 20 - q * 16); c.stroke(); c.globalAlpha = 1;
@@ -219,7 +220,7 @@ const Bild = (() => {
         const x = i.x + i.r * .55, y = i.y + i.r * .62, da = i.warte <= 0; c.strokeStyle = '#6d4224'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 38); c.stroke();
         if (da) { const w = Math.sin(T * 5) * 3; c.fillStyle = ROT; c.beginPath(); c.moveTo(x, y - 38); c.quadraticCurveTo(x + 12, y - 42 + w, x + 25, y - 35 + w); c.quadraticCurveTo(x + 14, y - 30 - w * .5, x + 25, y - 22 + w); c.quadraticCurveTo(x + 12, y - 25 - w, x, y - 20); c.fill(); c.strokeStyle = '#fff'; c.globalAlpha = .35 + .3 * Math.sin(T * 3); c.lineWidth = 3; c.setLineDash([10, 12]); c.lineDashOffset = -T * 12; kreis(c, i.x, i.y, i.r + 40); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
       } else if (s.fl.glocke && W.tag + s.nacht - W.t < 12) { c.strokeStyle = '#ffe07a'; c.lineWidth = 4; c.globalAlpha = .5 + .4 * Math.sin(T * 5); c.setLineDash([16, 14]); c.lineDashOffset = -T * 20; kreis(c, 0, 0, s.hafenR + 129); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
-    });
+    }); Bank.kahn(c, W, T, sicht);
     // Treibgut
     for (const o of W.ware) if (sicht(o.x, o.y, 24)) { const auf = Math.min(1, o.alt * 2.500), w = Math.sin(T * 1.8 + o.d); c.strokeStyle = 'rgba(255,255,255,.32)'; c.lineWidth = 1.600; c.beginPath(); c.ellipse(o.x, o.y + 6, 17 + w * 2, 8 + w, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(10,50,65,.22)'; c.beginPath(); c.ellipse(o.x + 3, o.y + 7, 14 * auf, 6 * auf, 0, 0, TAU); c.fill(); c.save(); c.translate(o.x, o.y + w * 1.5); c.rotate(Math.sin(T * .9 + o.d) * .16 + (o.k === 0 ? o.d : 0)); setz(WAREB[o.k], 0, 0, auf * (1.3 - .3 * auf)); c.restore(); }
     for (const o of W.bern) if (o.weg <= 0 && sicht(o.x, o.y, 20)) { const w = Math.sin(T * 2 + o.d); c.fillStyle = 'rgba(255,190,70,.3)'; kreis(c, o.x, o.y, 15 + w * 2); c.fill(); c.save(); c.translate(o.x, o.y + w); c.rotate(w * .3); setz(BERN[0], 0, 0, 1.050); c.restore(); }

@@ -52,6 +52,7 @@ function neueFahrt(s, seeNr, rnd = Math.random, o = {}) {
   if (ritt && ritt.was === 'tor') { W.tor = neuesTor(W, W.b, -Math.PI / 2 * (rnd() < .5 ? 1 : -1) + Math.PI / 2); W.torN = neuesTor(W, W.tor, W.tor.a); }
   if (ritt && ritt.id === 'tief') { W.orte = []; W.tauch = neuerTauchgang(W, 1); W.tauch.dinge = W.tauch.dinge.filter(q => q.was !== 'blase'); }
   if (o.fest && !ritt) W.fest = neuesFest(o.fest, rnd);
+  if (o.saecke && !ritt && !W.tief && !W.weit) W.saecke = neueSaeckchen(W);
   if (weit) weitStart(W, o.weit || {});
   return W;
 }
@@ -241,7 +242,7 @@ function schritt(W, dt, inp) {
 function mehrSchritt(W, dt, rad) {
   const s = W.s, b = W.b, rnd = W.rnd, nah = (o, r) => Math.hypot(o.x - b.x, o.y - b.y) < r, wm = mittel(WARE, s.ware);
   for (const k of ['launeT', 'teeT', 'festT']) if (W[k] > 0) W[k] -= dt;
-  if (W.fest) festSchritt(W, dt, rad);
+  if (W.fest) festSchritt(W, dt, rad); if (W.saecke) sackSchritt(W, dt, rad);
   // Tauchstellen
   for (const o of W.orte) if (!o.weg) { if (nah(o, 74)) { o.p += dt / 1.1; if (o.p >= 1) { o.weg = 1; b.v = 0; W.getaucht++; zaehle(W, 'tauch'); W.tauch = neuerTauchgang(W, o.art); W.ev.push({ t: 'tauch', art: o.art }); return; } } else o.p = Math.max(0, o.p - dt); }
   // Jahreszeiten
