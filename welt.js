@@ -24,7 +24,7 @@ function neueFahrt(s, seeNr, rnd = Math.random, o = {}) {
     bojen: [], lk: 0, lkT: 0, teeN: 8, teeT: 0, zug: null, zugT: 6, federT: 0, pakete: [], balT: 5, bild: null, bildT: 1.5,
     b: { x: 0, y: s.hafenR + 64, a: 0, v: 0 }, ware: [], schwarm: [], bank: [], otter: [], strom: [], bern: [], strudel: [], sterne: [], moewe: [], bei: [],
     inseln: inselOrte(seeNr, s.insel, s.hafenR), kette: 0, ketteT: 0, ketteMax: 0, boeN: s.fl.boe ? s.boeN : 0, boeT: 0, boeA: 0,
-    regen: 0, regenAb: 1e9, bogen: null, bogenT: 0, routeT: 0, wal: null, walT: 9 / s.walF, strT: 5, schnT: 2, post: null, postAb: 1e9, brief: false, gold: false, nacht: false, glocke: 0
+    fest: null, wind: o.wind ? 1 : 0, hafen: '', regen: 0, regenAb: 1e9, bogen: null, bogenT: 0, routeT: 0, wal: null, walT: 9 / s.walF, strT: 5, schnT: 2, post: null, postAb: 1e9, brief: false, gold: false, nacht: false, glocke: 0
   };
   if (seeNr === 5) return neueTiefe(W);
   if (o.eigen && (seeNr === 0 || weit)) W.inseln.push({ x: -450, y: 412, r: 96, art: 0, hafen: 1, eigen: 1 });
@@ -51,6 +51,7 @@ function neueFahrt(s, seeNr, rnd = Math.random, o = {}) {
   const heim = WESEN.find(q => q.see === seeNr); if (heim && !ritt && s.fl.wesen && !freund(W.vertraut, heim.id)) W.wAb = 5 + rnd() * s.tag * .35;
   if (ritt && ritt.was === 'tor') { W.tor = neuesTor(W, W.b, -Math.PI / 2 * (rnd() < .5 ? 1 : -1) + Math.PI / 2); W.torN = neuesTor(W, W.tor, W.tor.a); }
   if (ritt && ritt.id === 'tief') { W.orte = []; W.tauch = neuerTauchgang(W, 1); W.tauch.dinge = W.tauch.dinge.filter(q => q.was !== 'blase'); }
+  if (o.fest && !ritt) W.fest = neuesFest(o.fest, rnd);
   if (weit) weitStart(W, o.weit || {});
   return W;
 }
@@ -240,6 +241,7 @@ function schritt(W, dt, inp) {
 function mehrSchritt(W, dt, rad) {
   const s = W.s, b = W.b, rnd = W.rnd, nah = (o, r) => Math.hypot(o.x - b.x, o.y - b.y) < r, wm = mittel(WARE, s.ware);
   for (const k of ['launeT', 'teeT', 'festT']) if (W[k] > 0) W[k] -= dt;
+  if (W.fest) festSchritt(W, dt, rad);
   // Tauchstellen
   for (const o of W.orte) if (!o.weg) { if (nah(o, 74)) { o.p += dt / 1.1; if (o.p >= 1) { o.weg = 1; b.v = 0; W.getaucht++; zaehle(W, 'tauch'); W.tauch = neuerTauchgang(W, o.art); W.ev.push({ t: 'tauch', art: o.art }); return; } } else o.p = Math.max(0, o.p - dt); }
   // Jahreszeiten

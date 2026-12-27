@@ -38,6 +38,7 @@
   <h2 id="abendt">Feierabend</h2>
   <p id="abendz"></p>
   <ul id="beute"></ul>
+  <button id="doppelt" class="film" hidden></button>
   <ul id="neuearten"></ul>
   <p id="abendb"></p>
   <div class="reihe"><button id="zurkarte" class="haupt">Zur Seekarte</button><button id="nochmal">Gleich wieder raus</button></div>
@@ -45,13 +46,13 @@
 
 <section id="karte">
   <canvas id="plan" tabindex="0" aria-label="Seekarte mit allen Skills. Pfeiltasten wählen, Eingabetaste kauft."></canvas>
-  <header><ul id="vorrat"></ul><div id="oben"><button id="buchauf">Logbuch<i id="punkt" hidden></i></button><button id="andere" class="andere" hidden>Idas Karte</button><button id="andere2" class="andere" hidden></button></div></header>
+  <header><aside><ul id="vorrat"></ul><nav id="links"></nav></aside><div id="oben"><button id="buchauf">Logbuch<i id="punkt" hidden></i></button><button id="andere" class="andere" hidden>Idas Karte</button><button id="andere2" class="andere" hidden></button></div></header>
   <div id="lupe"><button class="rund" id="suchauf" aria-label="Skill suchen"></button><button class="rund" id="rein" aria-label="Näher"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="rund" id="raus" aria-label="Weiter weg"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="rund" id="ganz" aria-label="Ganze Karte"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div id="unten">
     <div id="ziel" hidden><button id="zielhin"></button><button id="zielmehr" class="rund" aria-label="Anderes Ziel zeigen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <button id="tipp"></button>
     <article id="zettel" aria-live="polite"></article>
-    <footer><div id="meere"></div><div id="extra"></div><button id="ablegen" class="haupt">Ablegen</button></footer>
+    <footer><div id="meere"></div><div id="extra"></div><span id="los2"><button id="wind" hidden></button><button id="ablegen" class="haupt">Ablegen</button></span></footer>
   </div>
 </section>
 
@@ -92,9 +93,11 @@
 <section id="brief" class="tafel" role="dialog" aria-labelledby="brieft"><h2 id="brieft">Eine Flaschenpost</h2><blockquote id="brieftext"></blockquote><button id="briefzu" class="haupt">Ins Logbuch legen</button></section>
 <section id="laden" class="tafel" role="dialog" aria-labelledby="ladent"><h2 id="ladent">Kapitänin Zimt</h2><p>„Alles echt, alles einmalig, und nichts davon war je gestohlen. Jedenfalls nicht lange.“</p><div id="ladenwas"></div><button id="ladenzu" class="haupt">Weiterfahren</button></section>
 <section id="ende" class="tafel" role="dialog" aria-labelledby="endet"><h2 id="endet">Das Licht brennt</h2><p id="endep"></p><p id="endez"></p><button id="endezu" class="haupt">Eine Tasse trinken</button></section>
+<div id="decke"></div><section id="angebot" class="tafel" role="dialog" aria-labelledby="angebott"><div id="angebotb"></div><h2 id="angebott"></h2><p id="angebotp"></p><p id="angeboth" class="hinw"></p><div class="reihe"><button id="angebotja" class="haupt"></button><button id="angebotnein" class="film"></button></div></section>
 
 <script src="preise.js"></script>
 <script src="mehr.js"></script>
+<script src="angebot.js"></script>
 <script src="karte.js"></script>
 <script src="dorf.js"></script>
 <script src="tauch.js"></script>
@@ -106,6 +109,7 @@
 <script src="neu.js"></script>
 <script src="grund.js"></script>
 <script src="aqua.js"></script>
+<script src="feste.js"></script>
 <script src="musik.js"></script>
 <script src="bild.js"></script>
 <script src="plan.js"></script>

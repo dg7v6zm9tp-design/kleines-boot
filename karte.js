@@ -88,7 +88,7 @@ rud1|seg1|Leichtes Ruder|ruder|trn:20|2|w|1
 rumpf1|seg1|Glatter Rumpf|boot|spd:6|3|w|2
 boe|rumpf1|Böe|wind|fl:boe|1|wf|3
 boe1|boe|Tiefer Atem|wind|bcd:12|3|f|4
-boe2|boe1|Rückenwind|wind|bpw:15|3|p|6
+boe2|boe1|Frische Brise|wind|bpw:15|3|p|6
 boe3|boe2|Zweite Böe|wind|bn:1|1|a|8
 boe4|boe3|Sturmkind|wind|bcd:20|3|a|10
 seg2|rumpf1|Zweites Segel|segel|spd:7|3|f|4

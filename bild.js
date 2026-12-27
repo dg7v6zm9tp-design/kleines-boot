@@ -81,8 +81,8 @@ const Bild = (() => {
     if (i.fern || i.eigen) { // Fremde Inseln im weiten Meer und deine eigene
       const F = FARB[i.fern ? i.zone % 5 : 0], I = W0.eigen, form = i.fern ? Insel.fernForm(i) : (g, d) => Insel.umriss(g, I, d, i.r), w = (i.r + 74) * 2, s = rohling(w, w + 60, g => { if (i.fern) { Insel.fernGrund(g, i, F); return; } g.fillStyle = F.flach; g.globalAlpha = .28; form(g, 48); g.fill(); g.globalAlpha = .5; form(g, 27); g.fill(); g.globalAlpha = 1; Insel.aufSee(g, I, i.r); }, 2); s.form = form; return s;
     }
-    const F = Zusatz.farben(FARB[see], see, sa), r = i.r, form = kontur(r, 5 + i.art * 3 + see * 17, i.hafen ? .05 : .1), W = (r + 74) * 2, z = streu(i.art * 31 + see);
-    const bA = see === 1 ? 'palme' : see === 2 || (sa === 3 && see === 0) ? 'tanne' : 'laub', k = r / 86;
+    const kleid = i.hafen ? W0.hafen : '', F = kleid === 'winter' ? Zusatz.farben(FARB[see], 0, 3) : Zusatz.farben(FARB[see], see, sa), r = i.r, form = kontur(r, 5 + i.art * 3 + see * 17, i.hafen ? .05 : .1), W = (r + 74) * 2, z = streu(i.art * 31 + see);
+    const bA = kleid === 'winter' ? 'tanne' : see === 1 ? 'palme' : see === 2 || (sa === 3 && see === 0) ? 'tanne' : 'laub', k = r / 86;
     const s = rohling(W, W + 60, g => {
       g.fillStyle = F.flach; g.globalAlpha = .28; form(g, 48); g.fill(); g.globalAlpha = .5; form(g, 27); g.fill(); g.globalAlpha = 1;
       if (see === 1) for (let k = 0; k < 9; k++) { const w = z() * TAU, d = r + 22 + z() * 22; g.fillStyle = ['#ff8f8f', '#ffb27a', '#e77fc0'][k % 3]; g.globalAlpha = .8; for (let q = 0; q < 4; q++) { kreis(g, Math.cos(w) * d + z() * 11, Math.sin(w) * d + z() * 11, 3 + z() * 3); g.fill(); } g.globalAlpha = 1; }
@@ -93,7 +93,7 @@ const Bild = (() => {
         g.fillStyle = schatten; g.fillRect(-7, r - 12, 26, 44); g.fillStyle = '#8d5a33'; g.fillRect(-11, r - 18, 22, 48); g.fillStyle = '#c08a57'; for (let k = 0; k < 8; k++) g.fillRect(-11, r - 18 + k * 6, 22, 4.6); g.fillStyle = '#6d4224'; for (const [a, b] of [[-13, r + 2], [9, r + 2], [-13, r + 25], [9, r + 25]]) g.fillRect(a, b, 4, 9);
         const L = [[-14, () => turm(g, -34 * k, -14 * k, 1.35 + .13 * (bau.linse || 0))], [-34, () => baum(g, 48 * k, -34 * k, 1.1, F, bA)], [-52, () => baum(g, 12 * k, -46 * k, 1, F, bA)], [-26, () => haus(g, 14 * k, -26 * k, 1.25, '#3f7fa6')], [-4, () => haus(g, 44 * k, -6 * k, 1.25, ROT)], [12, () => haus(g, 14 * k, 10 * k, 1.35, '#e0893a')], [34, () => haus(g, -24 * k, 34 * k, 1.2, '#4f9a72')]];
         if (!bau.markt) L.push([28, () => baum(g, 42 * k, 28 * k, .95, F, bA)]); for (const [id, y] of [['juwel', -62], ['gast', -53], ['stube', -17], ['werk', 17], ['halle', 21], ['baeck', 43], ['markt', 44]]) L.push([y, () => Zusatz.hafenHaus(g, id, r, bau[id])]);
-        L.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+        L.sort((a, b) => a[0] - b[0]).forEach(q => q[1]()); if (kleid) Feste.hafen(g, kleid, k, r);
       } else if (i.art === 1) { baum(g, -20, -10, 1.15, F, bA); baum(g, 6, -20, 1.3, F, bA); baum(g, 20, 4, 1.05, F, bA); baum(g, -8, 12, 1.2, F, bA); }
       else if (i.art === 2) { for (const [x, y, m] of [[-10, 4, 16], [10, -4, 19], [2, 14, 11]]) { g.fillStyle = '#77858c'; g.beginPath(); g.moveTo(x - m, y + 4); g.lineTo(x - m * .5, y - m); g.lineTo(x + m * .4, y - m * 1.1); g.lineTo(x + m, y + 4); g.fill(); g.fillStyle = '#a9b6ba'; g.beginPath(); g.moveTo(x - m, y + 4); g.lineTo(x - m * .5, y - m); g.lineTo(x + m * .1, y - m * .5); g.lineTo(x - m * .1, y + 4); g.fill(); } baum(g, -20, 18, .8, F, bA); }
       else if (i.art === 3) { haus(g, -18, -10, 1.2, ROT); haus(g, 14, -20, 1.1, '#3f7fa6'); haus(g, 12, 10, 1.25, '#e0893a'); baum(g, -12, 22, 1, F, bA); baum(g, 36, -8, .9, F, bA); }
@@ -138,6 +138,9 @@ const Bild = (() => {
     else if (e.t === 'schatz') spritz(e.x || W.tauch.x, e.y || W.tauch.y, 34, '#ffe07a', 170, 4);
     else if (e.t === 'bild') for (const o of e.st) spritz(o.x, o.y, 12, '#ffe9a0', 130, 3.5);
     else if (e.t === 'auftrag' || e.t === 'fest') for (const f of ['#ffe07a', '#ff8fb0', '#8fe0d8']) spritz(W.tauch ? W.tauch.x : W.b.x, W.tauch ? W.tauch.y : W.b.y, e.t === 'fest' ? 24 : 9, f, 200, 4);
+    else if (e.t === 'festding') spritz(e.x, e.y, 9, '#ffe07a', 130, 3.5);
+    else if (e.t === 'festgabe') { for (const f of ['#ffe07a', '#ff8fb0']) spritz(e.x, e.y, 8, f, 150, 3.5); text = text.filter(q => !q.fest); text.push({ x: e.x, y: e.y - 34, t: -.2, s: `${e.n} von ${FESTVOLL}`, f: '#fff', g: 1, fest: 1 }); }
+    else if (e.t === 'festrar') for (const f of ['#ffe07a', '#ff8fb0', '#8fe0d8']) spritz(e.x, e.y, 14, f, 210, 4.5);
     else if (e.t === 'fontaene') { spritz(e.x, e.y, 50, '#eaffff', 230, 5); spritz(e.x, e.y, 26, '#9fe3ee', 150, 6); }
     else if (e.t === 'gabe') spritz(e.x, e.y - 20, 22, '#ffe07a', 150, 3.5);
     else if (e.t === 'farben') { for (const f of ['#ff6f7d', '#ffc857', '#7ed66f', '#5fb6ff', '#b98cff']) spritz(W.b.x, W.b.y, 9, f, 190, 4); }
@@ -198,13 +201,13 @@ const Bild = (() => {
     if (W.wal) walB(W.wal);
     for (const q of W.strudel) if (sicht(q.x, q.y, 180)) { const al = Math.min(1, q.t, 9 - q.t); c.strokeStyle = F.schaum; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { c.globalAlpha = al * (.55 - i * .1); c.lineWidth = 4 - i * .6; c.beginPath(); for (let k = 0; k <= 20; k++) { const r = 14 + i * 9 + k * 3.600, w = i * TAU / 4 + k * .13 - T * 2; c.lineTo(q.x + Math.cos(w) * r, q.y + Math.sin(w) * r * .9); } c.stroke(); } c.globalAlpha = 1; }
 
-    Zusatz.unten(c, W, T, F, sicht, ring); Neu.unten(c, W, T, sicht, ring);
+    Zusatz.unten(c, W, T, F, sicht, ring); Neu.unten(c, W, T, sicht, ring); Feste.unten(c, W, T, sicht);
     // Kielwasser
     spur += dt * Math.min(260, b.v); if (spur > 5 && b.v > 14) { spur = 0; for (const q of [-1, 1]) gischt.push({ x: b.x - Math.cos(b.a) * 24 - Math.sin(b.a) * 8 * q, y: b.y - Math.sin(b.a) * 24 + Math.cos(b.a) * 8 * q, vx: -Math.sin(b.a) * 17 * q, vy: Math.cos(b.a) * 17 * q, t: Math.random() * .25, r: .6 + Math.random() * 1.1 }); }
     const leucht = W.nacht && s.fl.plankton; for (const g of gischt) { g.t += dt; g.x += g.vx * dt; g.y += g.vy * dt; const q = 1 - g.t / 1.7; if (q <= 0) continue; c.fillStyle = leucht ? '#7dffe2' : F.schaum; c.globalAlpha = q * (leucht ? .7 : .36); kreis(c, g.x, g.y, (2 + g.t * 5) * g.r); c.fill(); } gischt = gischt.filter(g => g.t < 1.7); c.globalAlpha = 1;
 
     // Inseln
-    const see0 = X ? 0 : W.seeNr, key = [see0, W.saison, s.hafenR, W.eigenNr || 0, JSON.stringify(W.bau || 0)].join(); if (key !== IBk || IB.size > 50) { IBk = key; IB.clear(); }
+    const see0 = X ? 0 : W.seeNr, key = [see0, W.saison, s.hafenR, W.eigenNr || 0, W.hafen, JSON.stringify(W.bau || 0)].join(); if (key !== IBk || IB.size > 50) { IBk = key; IB.clear(); }
     W.inseln.forEach((i, n) => {
       if (!sicht(i.x, i.y, i.r + 80)) return; const id = i.fern ? i.id : i.eigen ? 'eigen' : i.art; let m = IB.get(id); if (!m) IB.set(id, m = insel(i, see0, W.saison, W.bau || {}, W)); setz(m, i.x, i.y);
       c.save(); c.translate(i.x, i.y); const q = (T * .22 + n * .3) % 1; c.strokeStyle = F.schaum; c.lineWidth = 3; c.globalAlpha = Math.sin(q * Math.PI) * .8; m.form(c, 20 - q * 16); c.stroke(); c.globalAlpha = 1;
@@ -229,7 +232,7 @@ const Bild = (() => {
     if (opt.reich) { c.strokeStyle = '#fff'; c.globalAlpha = .2; c.lineWidth = 2; kreis(c, b.x, b.y, W.rad || s.rad); c.stroke(); c.globalAlpha = 1; }
     if (W.bogen && sicht(W.bogen.x, W.bogen.y, 120)) { const q = W.bogen, al = Math.min(1, q.t, 18 - q.t); ['#ff6f7d', '#ffa24d', '#ffd95a', '#7ed66f', '#5fb6ff', '#b98cff'].forEach((f, i) => { c.strokeStyle = f; c.globalAlpha = .78 * al; c.lineWidth = 7.500; c.lineCap = 'butt'; c.beginPath(); c.arc(q.x, q.y + 22, 82 - i * 7, Math.PI, 0); c.stroke(); }); c.globalAlpha = .3 * al; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(q.x, q.y + 24, 88, 16, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
     for (const m of W.moewe) if (sicht(m.x, m.y, 40)) moewe(m, T);
-    Zusatz.oben(c, W, T, W.crew, sicht); Neu.oben(c, W, T, sicht); if (W.ritt && (W.ritt.id === 'nebel' || W.ritt.nebel)) Neu.dicht(c, b.x, b.y, L, O, R, U);
+    Zusatz.oben(c, W, T, W.crew, sicht); Neu.oben(c, W, T, sicht); Feste.oben(c, W, T, sicht); if (W.ritt && (W.ritt.id === 'nebel' || W.ritt.nebel)) Neu.dicht(c, b.x, b.y, L, O, R, U);
 
     // Nebelrand
     c.fillStyle = W.nacht ? '#8f9cc9' : '#eef9f6';
@@ -246,7 +249,7 @@ const Bild = (() => {
       const q = s.rad * 1.9 + 130, v = c.createRadialGradient(b.x, b.y, 20, b.x, b.y, q); v.addColorStop(0, `rgba(16,22,74,${.08 * nt})`); v.addColorStop(1, `rgba(16,20,70,${.66 * nt})`); c.fillStyle = v; c.fillRect(L - 9, O - 9, R - L + 18, U - O + 18);
       c.globalAlpha = .55 * nt; setz(WARM, b.x + Math.cos(b.a) * 26, b.y + Math.sin(b.a) * 26, 1.7); c.globalAlpha = nt;
       const w = T * .5, hk = s.hafenR / 86, lx = -34 * hk, ly = -14 * hk - 60 - 6 * ((W.bau || {}).linse || 0); c.fillStyle = 'rgba(255,235,160,.16)'; for (const o of [0, Math.PI]) { c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + Math.cos(w + o - .13) * 620, ly + Math.sin(w + o - .13) * 620); c.lineTo(lx + Math.cos(w + o + .13) * 620, ly + Math.sin(w + o + .13) * 620); c.fill(); } setz(GOLDL, lx, ly, .7);
-      for (const [x, y] of [[13, -24], [43, -4], [11, 12], [-24, 36]]) setz(WARM, x * hk, y * hk, .28); Zusatz.nachts(c, W, T); for (const i of W.inseln) if (sicht(i.x, i.y, 160)) { if (i.fern) for (const [x, y, r] of Insel.FGLUT[i.fern] || []) setz(WARM, i.x + x * i.r / 72, i.y + y * i.r / 72, r); else if (i.eigen) { const k = i.r / Insel.RAND, L2 = W.eigen.gl || (W.eigen.gl = Insel.glut(W.eigen).slice(0, 60)); for (const [x, y, r] of L2) setz(WARM, i.x + x * k, i.y + y * k, r * .34); } } for (const i of W.inseln) if (i.art === 3) for (const [x, y] of [[-21, -8], [11, -18], [9, 12]]) setz(WARM, i.x + x, i.y + y, .26);
+      for (const [x, y] of [[13, -24], [43, -4], [11, 12], [-24, 36]]) setz(WARM, x * hk, y * hk, .28); Zusatz.nachts(c, W, T); Feste.nachts(c, W, T, (x, y, r) => setz(WARM, x, y, r)); for (const i of W.inseln) if (sicht(i.x, i.y, 160)) { if (i.fern) for (const [x, y, r] of Insel.FGLUT[i.fern] || []) setz(WARM, i.x + x * i.r / 72, i.y + y * i.r / 72, r); else if (i.eigen) { const k = i.r / Insel.RAND, L2 = W.eigen.gl || (W.eigen.gl = Insel.glut(W.eigen).slice(0, 60)); for (const [x, y, r] of L2) setz(WARM, i.x + x * k, i.y + y * k, r * .34); } } for (const i of W.inseln) if (i.art === 3) for (const [x, y] of [[-21, -8], [11, -18], [9, 12]]) setz(WARM, i.x + x, i.y + y, .26);
       if (leucht) for (let i = 0; i < gischt.length; i += 3) { const g = gischt[i]; c.globalAlpha = (1 - g.t / 1.7) * .8; setz(PLANK, g.x, g.y, .32); } c.globalAlpha = 1;
       if (W.seeNr === 2 || s.fl.polar) for (let i = 0; i < 3; i++) { c.globalAlpha = .1 * nt; c.fillStyle = ['#6dffc4', '#66d3ff', '#c58bff'][i]; c.beginPath(); for (let k = 0; k <= 20; k++) c.lineTo(L + (R - L) * k / 20, O + (U - O) * (.12 + i * .15) + Math.sin(k * .5 + T * .5 + i * 2) * 34); for (let k = 20; k >= 0; k--) c.lineTo(L + (R - L) * k / 20, O + (U - O) * (.26 + i * .15) + Math.sin(k * .4 + T * .4 + i) * 42); c.fill(); } c.globalAlpha = 1;
       for (const q of W.sterne) {

@@ -154,5 +154,5 @@ const Neu = (() => {
     const q = Math.min(2, devicePixelRatio || 1), B = cv.clientWidth || 160, H = cv.clientHeight || 110; cv.width = B * q; cv.height = H * q; const c = cv.getContext('2d'); c.scale(q, q); c.translate(B / 2, H / 2);
     if (was === 'boot') { const m = Math.min(B / 92, H / 78); c.scale(m, m); boot(c, 1.2, { a: 0, v: 120, katze: true, nacht: 0, teile }); } else { const m = Math.min(B / 215, H / 172) * (id === 'zapf' ? .96 : 1); c.scale(m, m); if (id === 'brumm') c.translate(4, 12); if (id === 'fauch') c.translate(26, 0); if (id === 'nox') c.translate(22, 0); if (id === 'moos') c.translate(-10, 0); if (id === 'zapf') c.translate(-10, 0); WESENB[id](c, 1.1); }
   }
-  return { boot, wesen, unten, oben, helfer, dicht, angel, bildnis, glut, leucht, teil, WARM, WEISS, stern };
+  return { MUSTER, FIGUR, SCHMUCK, boot, wesen, unten, oben, helfer, dicht, angel, bildnis, glut, leucht, teil, WARM, WEISS, stern };
 })();
