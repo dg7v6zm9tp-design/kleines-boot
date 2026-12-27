@@ -94,6 +94,14 @@ final class BootTests: XCTestCase {
                 text = (try? await web.callAsyncJavaScript("return document.body ? document.body.innerText : ''", contentWorld: .page) as? String) ?? ""
             }
             XCTAssertGreaterThan(text.count, 200, name)
+            // Die Angaben müssen eingesetzt oder als fehlend gemeldet sein, und die Spielschrift muss da sein
+            var fertig = false
+            for _ in 0..<100 where !fertig {
+                try await warte(0.1)
+                let js = "return [...document.querySelectorAll('[data-a=name],[data-a=email]')].every(e => e.textContent.trim()) && [...document.fonts].some(f => f.family.includes('Caprasimo') && f.status === 'loaded')"
+                fertig = (try? await web.callAsyncJavaScript(js, contentWorld: .page) as? Bool) ?? false
+            }
+            XCTAssertTrue(fertig, "Angaben oder Schrift fehlen: \(name)")
         }
         XCTAssertNil(Blatt(name: "../index"))
     }

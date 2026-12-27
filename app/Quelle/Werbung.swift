@@ -1,5 +1,6 @@
 import AppTrackingTransparency
 import GoogleMobileAds
+import OSLog
 import UIKit
 import UserMessagingPlatform
 
@@ -13,6 +14,7 @@ final class Werbung: NSObject {
     static let shared = Werbung()
     private var laeuft = false, gefragt = false, gestartet = false, belohnt = false
     private var schluss: CheckedContinuation<Void, Never>?
+    private let buch = Logger(subsystem: "kleinesboot", category: "Werbung")
 
     /// Beim Entwickeln immer Googles Testvideo: Eigene echte Anzeigen anzutippen kann das AdMob-Konto kosten.
     static let block: String = {
@@ -23,6 +25,14 @@ final class Werbung: NSObject {
               let a = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return "" }
         return a["admob_video_id"] as? String ?? ""
         #endif
+    }()
+
+    /// So viele Sekunden darf ein Video laden. Der Simulator auf den Prüfrechnern ist viel langsamer als jedes iPhone.
+    private static let geduld: UInt64 = {
+        #if DEBUG
+        if let s = ProcessInfo.processInfo.environment["KB_GEDULD"], let n = UInt64(s) { return n }
+        #endif
+        return 15
     }()
 
     func zeige(von vc: UIViewController) async -> Ausgang {
@@ -58,8 +68,11 @@ final class Werbung: NSObject {
             Task {
                 guard await erlaubt(von: vc, weiter: { offen }) else { return gib(.leer) }
                 guard offen else { return }
-                Task { try? await Task.sleep(nanoseconds: 15_000_000_000); gib(.leer) }
-                if let v = try? await RewardedAd.load(with: Self.block, request: Request()) { gib(.da(v)) } else { gib(.leer) }
+                Task { try? await Task.sleep(nanoseconds: Self.geduld * 1_000_000_000); gib(.leer) }
+                do { gib(.da(try await RewardedAd.load(with: Self.block, request: Request()))) } catch {
+                    buch.error("Laden: \(String(reflecting: error), privacy: .public)")
+                    gib(.leer)
+                }
             }
         }
     }
@@ -67,17 +80,22 @@ final class Werbung: NSObject {
     /// Holt einmal je App-Start die Einwilligung ab. Ohne Netz zählt die letzte Entscheidung.
     private func erlaubt(von vc: UIViewController, weiter: () -> Bool) async -> Bool {
         let info = ConsentInformation.shared
+        #if DEBUG
+        if !gefragt, ProcessInfo.processInfo.environment["KB_NEU"] != nil { info.reset() }
+        #endif
         if !gefragt {
             do {
                 try await info.requestConsentInfoUpdate(with: Self.anfrage())
                 guard weiter() else { return false }
                 try await ConsentForm.loadAndPresentIfRequired(from: vc)
                 gefragt = true
-            } catch {}
+            } catch { buch.error("Einwilligung: \(String(reflecting: error), privacy: .public)") }
         }
+        buch.notice("Einwilligung: Stand \(info.consentStatus.rawValue), darf laden \(info.canRequestAds)")
         guard weiter(), info.canRequestAds else { return false }
         if ATTrackingManager.trackingAuthorizationStatus == .notDetermined, Self.darfVerfolgenFragen {
-            _ = await ATTrackingManager.requestTrackingAuthorization()
+            let a = await ATTrackingManager.requestTrackingAuthorization()
+            buch.notice("Verfolgen: \(a.rawValue)")
         }
         if !gestartet {
             gestartet = true
@@ -108,15 +126,31 @@ final class Werbung: NSObject {
 
     /// Einwilligung noch einmal ansehen oder widerrufen
     func wahl(von vc: UIViewController) async {
+        guard !laeuft else { return }
+        laeuft = true
+        let blatt = Warteblatt(auf: vc.view, text: "Einen Moment")
+        var offen = true
+        blatt.beiAbbruch = { [weak blatt] in offen = false; blatt?.removeFromSuperview() }
+        defer { laeuft = false; blatt.removeFromSuperview() }
         do {
             try await ConsentInformation.shared.requestConsentInfoUpdate(with: Self.anfrage())
             if ConsentInformation.shared.privacyOptionsRequirementStatus == .required {
-                try await ConsentForm.presentPrivacyOptionsForm(from: vc)
-                gefragt = true
-            } else {
+                // Google lädt das Fenster erst nach der Abfrage oben. Bis es da ist, meldet jeder Versuch einen Fehler.
+                for rest in stride(from: 14, through: 0, by: -1) where offen {
+                    do {
+                        try await ConsentForm.presentPrivacyOptionsForm(from: vc)
+                        gefragt = true
+                        return
+                    } catch {
+                        buch.error("Einwilligung ändern, noch \(rest) Versuche: \(String(reflecting: error), privacy: .public)")
+                        if rest == 0 { throw error }
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    }
+                }
+            } else if offen {
                 melde("Hier ist keine Einwilligung nötig", "In deinem Land fragt die App nicht danach. Ob Werbung dich verfolgen darf, entscheidest du in den iOS-Einstellungen unter „Datenschutz & Sicherheit“, „Tracking“.", vc)
             }
-        } catch { melde("Das hat nicht geklappt", "Dafür brauchst du Internet. Versuch es später noch einmal.", vc) }
+        } catch { if offen { melde("Das hat nicht geklappt", "Dafür brauchst du Internet. Versuch es später noch einmal.", vc) } }
     }
 
     private func melde(_ titel: String, _ text: String, _ vc: UIViewController) {
@@ -140,7 +174,7 @@ extension Werbung: FullScreenContentDelegate {
 private final class Warteblatt: UIView {
     var beiAbbruch: () -> Void = {}
 
-    init(auf v: UIView) {
+    init(auf v: UIView, text wort: String = "Das Video wird geladen") {
         super.init(frame: v.bounds)
         autoresizingMask = [.flexibleWidth, .flexibleHeight]
         backgroundColor = UIColor(named: "Tinte")?.withAlphaComponent(0.72)
@@ -148,7 +182,7 @@ private final class Warteblatt: UIView {
         rad.color = .white
         rad.startAnimating()
         let text = UILabel()
-        text.text = "Das Video wird geladen"
+        text.text = wort
         text.textColor = .white
         text.font = .preferredFont(forTextStyle: .headline)
         var c = UIButton.Configuration.filled()

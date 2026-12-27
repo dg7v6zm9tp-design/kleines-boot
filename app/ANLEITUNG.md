@@ -42,11 +42,11 @@ Solange etwas fehlt, baut Xcode keine Fassung für den App Store und nennt dir, 
 4. Links auf „KleinesBoot“, dann „Signing & Capabilities“, dort dein Team wählen.
 5. Oben ein iPhone auswählen und auf ▶ drücken.
 
-Beim Ausprobieren über ▶ siehst du immer Googles Testvideos, und Käufe kosten nichts. Zeigt der Kiosk dabei keine Preise, wähle „Product“, „Scheme“, „Edit Scheme“, „Run“, „Options“ und bei „StoreKit Configuration“ die Datei `Produkte.storekit`.
+Beim Ausprobieren über ▶ siehst du immer Googles Testvideos, und Käufe kosten nichts. Solange deine AdMob-Kennung fehlt, kommen auch die Fenster zur Einwilligung aus Googles Beispiel, auf Englisch und mit einer zusätzlichen Erklärseite. Zeigt der Kiosk dabei keine Preise, wähle „Product“, „Scheme“, „Edit Scheme“, „Run“, „Options“ und bei „StoreKit Configuration“ die Datei `Produkte.storekit`.
 
 ## 6. App in App Store Connect anlegen
 
-„Apps“, „+“, „Neue App“: iOS, Name „Kleines Boot“, Sprache Deutsch, Bundle-ID `io.github.dg7v6zm9tp-design.kleinesboot`, SKU `kleinesboot`. Die Bundle-ID steht in der Liste, sobald du in Xcode dein Team gewählt hast. Ist der Name schon vergeben, nimm einen Zusatz wie „Kleines Boot: Seekarte“.
+„Apps“, „+“, „Neue App“: iOS, Name „Kleines Boot“, Sprache Deutsch, Bundle-ID `io.github.dg7v6zm9tp-design.kleines-boot`, SKU `kleinesboot`. Die Bundle-ID steht in der Liste, sobald du in Xcode dein Team gewählt hast. Ist der Name schon vergeben, nimm einen Zusatz wie „Kleines Boot: Seekarte“.
 
 Danach ausfüllen:
 
