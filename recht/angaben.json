@@ -1,11 +1,11 @@
 {
   "_hinweis": "Nur hier ausfüllen, immer zwischen die Anführungszeichen. Alles in dieser Datei ist öffentlich, denn Impressum und Datenschutz müssen es sein. Ohne diese Angaben baut Xcode keine Fassung für den App Store.",
 
-  "name": "",
-  "strasse": "",
-  "plz_ort": "",
+  "name": "Lukas Stoiber",
+  "strasse": "Moosgries 8",
+  "plz_ort": "94405 Landau an der Isar",
   "land": "Deutschland",
-  "email": "",
+  "email": "Stoiber-labs@gmx.de",
 
   "_freiwillig": "Leer lassen, was es nicht gibt.",
   "telefon": "",

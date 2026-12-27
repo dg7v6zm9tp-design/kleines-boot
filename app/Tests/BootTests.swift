@@ -1,3 +1,4 @@
+import GameKit
 import StoreKit
 import StoreKitTest
 import WebKit
@@ -81,6 +82,17 @@ final class BootTests: XCTestCase {
         let weg = try await js("await Angebot.zurueck(); return Angebot.hat('winter')", vc) as? Bool
         XCTAssertEqual(weg, false, "Erstattung kommt nicht an")
         laden.clearTransactions()
+    }
+
+    func testBestenlisteErstNachMitmachen() async throws {
+        UserDefaults.standard.removeObject(forKey: "Rangliste")
+        let vc = try await spiel()
+        let r = try await js("""
+            const g = KleinesBootApp.rang; let hole = 'kam'; try { await g.hole('tag', 'heute', false); } catch { hole = 'abgelehnt'; }
+            return [Liste.Welt.da, Liste.Welt.stand, await g.stand(), await g.melde({ tag: 7 }), hole].join()
+            """, vc) as? String
+        XCTAssertEqual(r, "true,aus,aus,false,abgelehnt")
+        XCTAssertNil(GKLocalPlayer.local.authenticateHandler, "Vor „Mitmachen“ darf Game Center nicht gefragt werden")
     }
 
     func testRechtlicheSeiten() async throws {

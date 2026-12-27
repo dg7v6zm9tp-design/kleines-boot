@@ -14,7 +14,11 @@
     kaufe: async id => { const r = await ruf('kaufe', { id }); return r === 'ja' ? true : r === 'nein' ? false : r; },
     kaeufe: neu => ruf('kaeufe', { neu }),
     preis: id => preise[id] || '',
-    laden, wahl: () => ruf('wahl'), seite: name => ruf('seite', { name })
+    laden, wahl: () => ruf('wahl'), seite: name => ruf('seite', { name }),
+    rang: {
+      stand: () => ruf('rangstand'), mit: an => ruf('rangmit', { an }), melde: werte => ruf('rangmelde', { werte }),
+      hole: (liste, zeit, freunde) => ruf('ranghole', { liste, zeit, freunde }), auf: liste => ruf('rangauf', { liste })
+    }
   };
   laden().catch(() => { });
 })();

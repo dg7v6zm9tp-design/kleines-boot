@@ -25,6 +25,7 @@ Fahr hinaus, sammle, was das Meer dir schenkt, und zeichne damit eine Seekarte, 
 • Ein Hafendorf, das mit dir wächst, und eine Insel, die du selbst einrichtest
 • Meereswesen, die zu Freunden werden
 • Ein Kalender mit Jahreszeiten und vier Festen. Jede Ausfahrt ist ein Tag
+• Eine Bestenliste, und auf Wunsch auch weltweit über Game Center. Bei der Fahrt des Tages haben alle dasselbe Boot
 • Drei Spielstände auf einem Gerät
 • Spielbar ohne Internet und ohne Konto
 
@@ -58,6 +59,19 @@ Alle drei: Typ „Nicht verbrauchbar“, Sprache Deutsch.
 
 Als Bild für die Prüfung reicht bei jedem Kauf `laden/pruefung-kiosk.png`.
 
+## Bestenlisten
+
+Alle vier: klassische Bestenliste, bester Wert zählt („Best Score“), Sortierung von hoch nach niedrig („High to Low“), Sprache Deutsch. Ein Bild ist nicht nötig.
+
+| Kennung | Referenz- und Anzeigename | Format | Einheit Einzahl / Mehrzahl | Grenzen |
+|---|---|---|---|---|
+| `kleinesboot.tag` | Fahrt des Tages | ganze Zahl | Punkt / Punkte | 1 bis 20000 |
+| `kleinesboot.regatta` | Regatta | ganze Zahl | Tor / Tore | 1 bis 2000 |
+| `kleinesboot.takt` | Schneller Takt | ganze Zahl | leer lassen | 1 bis 100000 |
+| `kleinesboot.weit` | Weites Meer | eine Nachkommastelle | Seemeile / Seemeilen | 1 bis 10000000 |
+
+Bei „Weites Meer“ zählt die Zahl in Zehnteln: 123 heißt 12,3 Seemeilen. Die Grenzen halten nur grob geschummelte Werte fern. Mach sie später nicht enger: Apple löscht dann alles, was darüber liegt.
+
 ## Notiz für die Prüfung
 
 ```
@@ -70,6 +84,8 @@ In-app purchases (3 non-consumables): after 10 trips, open "Logbuch" (top right)
 Rewarded videos are strictly optional. From the 5th trip on, tap "Ladung verdoppeln" (double the cargo) at the end of a trip. The first tap starts this order: consent form (EEA, UK, Switzerland), then the App Tracking Transparency prompt, then the video. Nothing is requested before that first tap. If someone declines consent in the consent form, the tracking prompt is not shown.
 
 AdMob only finishes its app review once the app is live on the App Store. Until then a video may not be available. The app then shows a short message ("Gerade ist kein Video da") and the game remains fully playable.
+
+Leaderboards (Game Center) are optional. After 10 trips, open "Logbuch" > "Bestenliste" and tap "Mitmachen" (join). Before that tap the app does not contact Game Center. "Nicht mehr mitmachen" stops it again. There are no prizes or rewards.
 
 Privacy policy, imprint and support: "Logbuch" > "Einstellungen".
 ```

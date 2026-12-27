@@ -32,6 +32,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing $XB -destination "id=$GERAET" -derivedDataPath bau CODE_SIGN_IDENTITY=- 2>&1 | tee bau.log | grep -E "error:|warning:.*(Quelle|Tests)|BUILD" | sort -u | head -40
+          grep -rl "com.apple.developer.game-center" bau/Build/Intermediates.noindex --include="*.xcent" | head -2 | grep . || { echo "::error::Game Center fehlt in der Unterschrift"; exit 1; }
       - name: Simulator wach
         timeout-minutes: 10
         run: xcrun simctl bootstatus "$GERAET" | tail -3
