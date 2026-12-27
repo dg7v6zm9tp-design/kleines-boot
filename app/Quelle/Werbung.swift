@@ -1,5 +1,6 @@
 import AppTrackingTransparency
 import GoogleMobileAds
+import OSLog
 import UIKit
 import UserMessagingPlatform
 
@@ -13,6 +14,7 @@ final class Werbung: NSObject {
     static let shared = Werbung()
     private var laeuft = false, gefragt = false, gestartet = false, belohnt = false
     private var schluss: CheckedContinuation<Void, Never>?
+    private let buch = Logger(subsystem: "kleinesboot", category: "Werbung")
 
     /// Beim Entwickeln immer Googles Testvideo: Eigene echte Anzeigen anzutippen kann das AdMob-Konto kosten.
     static let block: String = {
@@ -23,6 +25,14 @@ final class Werbung: NSObject {
               let a = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return "" }
         return a["admob_video_id"] as? String ?? ""
         #endif
+    }()
+
+    /// So viele Sekunden darf ein Video laden. Der Simulator auf den Prüfrechnern ist viel langsamer als jedes iPhone.
+    private static let geduld: UInt64 = {
+        #if DEBUG
+        if let s = ProcessInfo.processInfo.environment["KB_GEDULD"], let n = UInt64(s) { return n }
+        #endif
+        return 15
     }()
 
     func zeige(von vc: UIViewController) async -> Ausgang {
@@ -58,8 +68,11 @@ final class Werbung: NSObject {
             Task {
                 guard await erlaubt(von: vc, weiter: { offen }) else { return gib(.leer) }
                 guard offen else { return }
-                Task { try? await Task.sleep(nanoseconds: 15_000_000_000); gib(.leer) }
-                if let v = try? await RewardedAd.load(with: Self.block, request: Request()) { gib(.da(v)) } else { gib(.leer) }
+                Task { try? await Task.sleep(nanoseconds: Self.geduld * 1_000_000_000); gib(.leer) }
+                do { gib(.da(try await RewardedAd.load(with: Self.block, request: Request()))) } catch {
+                    buch.error("Laden: \(String(reflecting: error), privacy: .public)")
+                    gib(.leer)
+                }
             }
         }
     }
@@ -73,11 +86,13 @@ final class Werbung: NSObject {
                 guard weiter() else { return false }
                 try await ConsentForm.loadAndPresentIfRequired(from: vc)
                 gefragt = true
-            } catch {}
+            } catch { buch.error("Einwilligung: \(String(reflecting: error), privacy: .public)") }
         }
+        buch.notice("Einwilligung: Stand \(info.consentStatus.rawValue), darf laden \(info.canRequestAds)")
         guard weiter(), info.canRequestAds else { return false }
         if ATTrackingManager.trackingAuthorizationStatus == .notDetermined, Self.darfVerfolgenFragen {
-            _ = await ATTrackingManager.requestTrackingAuthorization()
+            let a = await ATTrackingManager.requestTrackingAuthorization()
+            buch.notice("Verfolgen: \(a.rawValue)")
         }
         if !gestartet {
             gestartet = true

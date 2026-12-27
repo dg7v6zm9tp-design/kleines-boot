@@ -51,7 +51,7 @@ final class Laden {
 
     /// Reißt die Verbindung kurz vor Schluss ab, kann der Kauf trotzdem gelungen sein. Dann zählt, was der Store sagt.
     private func doch(_ id: String, _ grund: Error) async -> Ausgang {
-        Logger().error("Kauf \(id, privacy: .public): \(String(reflecting: grund), privacy: .public)")
+        Logger(subsystem: "kleinesboot", category: "Laden").error("Kauf \(id, privacy: .public): \(String(reflecting: grund), privacy: .public)")
         return (try? await kaeufe(neu: false))?.contains(id) == true ? .ja : .fehler
     }
 

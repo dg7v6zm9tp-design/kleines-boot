@@ -14,6 +14,7 @@ final class Videoweg: XCTestCase {
 
     private func starte(_ mehr: [String: String] = [:]) throws {
         continueAfterFailure = false
+        executionTimeAllowance = 600
         let u = try XCTUnwrap(Bundle(for: Videoweg.self).url(forResource: "stand", withExtension: "json"))
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
@@ -40,41 +41,56 @@ final class Videoweg: XCTestCase {
         return k
     }
 
-    private func erlaube() {
-        let frage = dialoge.alerts.firstMatch
-        guard frage.waitForExistence(timeout: 30) else { return bild("keine Apple-Frage") }
-        bild("Apple-Frage")
-        frage.buttons.element(boundBy: 1).tap()
+    private var keinVideo: XCUIElement { ding("Gerade ist kein Video da") }
+
+    /// Wartet, bis eines der Dinge da ist, höchstens so viele Sekunden
+    private func warte(_ s: Double, auf L: [XCUIElement]) {
+        let ende = Date().addingTimeInterval(s)
+        while Date() < ende, !L.contains(where: \.exists) { sleep(1) }
     }
 
     func testVideoOhneEinwilligungspflicht() throws {
-        try starte()
+        try starte(["KB_GEDULD": "90"])
         bild("Karte")
         knopf("Rückenwind").tap()
         knopf("Wind holen").tap()
-        erlaube()
-        sleep(14)
+        let frage = dialoge.alerts.firstMatch
+        warte(90, auf: [frage, keinVideo])
+        bild("Apple-Frage")
+        XCTAssertTrue(frage.exists, "Apples Frage zum Verfolgen kam nicht")
+        frage.buttons.element(boundBy: 1).tap()
+        // Ein laufendes Video liegt über allem: Der Ladehinweis ist weg, und das Spiel hat sich nicht zurückgemeldet
+        let laedt = app.staticTexts["Das Video wird geladen"]
+        let ende = Date().addingTimeInterval(110)
+        while Date() < ende, laedt.exists { sleep(1) }
+        sleep(3)
         bild("Video")
-        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertFalse(laedt.exists, "Das Video lädt nach fast zwei Minuten noch")
+        XCTAssertFalse(keinVideo.exists, "Es kam kein Video")
+        sleep(12)
+        bild("Video später")
     }
 
     func testEinwilligungInEuropa() throws {
-        try starte(["KB_EWR": "1"])
+        try starte(["KB_EWR": "1", "KB_GEDULD": "90"])
         knopf("Rückenwind").tap()
         knopf("Wind holen").tap()
-        sleep(12)
+        let ja = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'einwillig' OR label CONTAINS[c] 'consent' OR label CONTAINS[c] 'zustimm'")).firstMatch
+        warte(120, auf: [ja, keinVideo])
         bild("Einwilligung")
-        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertTrue(ja.exists, "Googles Einwilligungsfenster kam nicht")
     }
 
     func testEinstellungen() throws {
         try starte()
         knopf("Logbuch").tap()
         knopf("Einstellungen").tap()
+        let schutz = knopf("Datenschutz")
+        sleep(3)
         bild("Einstellungen")
-        knopf("Datenschutz").tap()
-        XCTAssertTrue(app.buttons["Fertig"].waitForExistence(timeout: 10))
-        sleep(2)
+        schutz.tap()
+        XCTAssertTrue(app.buttons["Fertig"].waitForExistence(timeout: 30))
+        sleep(12)
         bild("Datenschutz")
         app.buttons["Fertig"].tap()
     }
