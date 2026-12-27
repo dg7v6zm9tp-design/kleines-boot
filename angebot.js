@@ -12,9 +12,9 @@
 //   rang          → weltweite Bestenlisten, siehe Welt in liste.js:
 //     stand()               → Promise<'aus' | 'an' | 'anmelden'>, bei 'aus' fragt die App nirgends nach
 //     mit(an)               → Promise<wie stand>, schaltet das Mitmachen ein oder aus
-//     melde({liste: wert})  → Promise<true, wenn Game Center alles angenommen hat>
-//     hole(liste, zeit, nurFreunde) → Promise<{L: [{p, n, w, ich}], ich, zahl}>, zeit: heute, woche oder immer
-//     auf(liste)            → zeigt Apples eigene Ansicht
+//     melde(punkte)         → Promise<true, wenn Game Center sie angenommen hat>, dort zählt immer der beste Wert
+//     hole(nurFreunde)      → Promise<{L: [{p, n, w, ich}], nah, ich, zahl}>, nah sind die Plätze um ich herum
+//     auf()                 → zeigt Apples eigene Ansicht
 // Ändert sich im Store etwas von allein, schickt die Hülle das Ereignis 'kleinesboot-kauf' an window.
 const Angebot = (() => {
   const NAME = 'kleines-boot-kauf', app = () => window.KleinesBootApp || null, IDS = ['werbefrei', 'winter', 'laternen'];

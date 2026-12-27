@@ -88,8 +88,8 @@ final class BootTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: "Rangliste")
         let vc = try await spiel()
         let r = try await js("""
-            const g = KleinesBootApp.rang; let hole = 'kam'; try { await g.hole('tag', 'heute', false); } catch { hole = 'abgelehnt'; }
-            return [Liste.Welt.da, Liste.Welt.stand, await g.stand(), await g.melde({ tag: 7 }), hole].join()
+            const g = KleinesBootApp.rang; let hole = 'kam'; try { await g.hole(false); } catch { hole = 'abgelehnt'; }
+            return [Liste.Welt.da, Liste.Welt.stand, await g.stand(), await g.melde(7), hole].join()
             """, vc) as? String
         XCTAssertEqual(r, "true,aus,aus,false,abgelehnt")
         XCTAssertNil(GKLocalPlayer.local.authenticateHandler, "Vor „Mitmachen“ darf Game Center nicht gefragt werden")

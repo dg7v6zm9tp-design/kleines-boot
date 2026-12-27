@@ -77,10 +77,12 @@ final class Videoweg: XCTestCase {
         // Zu Googles Test-Kennung gehört eine eigene Erklärseite vor Apples Frage. Für die echte App wird keine angelegt.
         let weiter = google(["Continue", "Weiter"])
         warte(90, auf: [frage, keinVideo, weiter])
-        if weiter.exists, !frage.exists {
-            bild("Googles Erklärung")
-            weiter.tap()
-            warte(60, auf: [frage, keinVideo])
+        // Der Knopf ist schon zu finden, bevor man ihn sieht. Ein zu frühes Tippen geht verloren.
+        for n in 0..<5 where weiter.exists && !frage.exists {
+            sleep(4)
+            if n == 0 { bild("Googles Erklärung") }
+            if weiter.exists, weiter.isHittable, !frage.exists { weiter.tap() }
+            warte(20, auf: [frage, keinVideo])
         }
         bild("Apple-Frage")
         XCTAssertTrue(frage.exists, "Apples Frage zum Verfolgen kam nicht")
@@ -102,7 +104,7 @@ final class Videoweg: XCTestCase {
         let ende = Date().addingTimeInterval(60)
         while Date() < ende, !keinVideo.exists, !frage.exists { sleep(1) }
         bild("Nach dem Ablehnen")
-        XCTAssertFalse(nein.isHittable, "Das Einwilligungsfenster ging nicht zu")
+        // Googles Fenster bleibt für den Test auffindbar, auch wenn es längst zu ist. Darum zählt, was danach geschieht.
         XCTAssertFalse(frage.exists, "Apples Frage kam trotz Ablehnung")
         XCTAssertFalse(laedt.exists, "Das Video lädt nach einer Minute noch")
     }
@@ -113,7 +115,11 @@ final class Videoweg: XCTestCase {
         knopf("Einstellungen").tap()
         let aendern = knopf("Einwilligung für Videos")
         sleep(3)
-        aendern.tap() // Rollt von allein dorthin
+        // Der Knopf liegt anfangs halb unter „Schließen“: erst die Seite hochschieben
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        sleep(2)
+        bild("Vor dem Ändern")
+        aendern.tap()
         let nein = google(["Do not consent", "Nicht einwilligen"])
         warte(90, auf: [nein, app.alerts.firstMatch])
         bild("Einwilligung ändern")

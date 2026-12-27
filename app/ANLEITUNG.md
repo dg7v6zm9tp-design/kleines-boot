@@ -42,7 +42,7 @@ Solange etwas fehlt, baut Xcode keine Fassung für den App Store und nennt dir, 
 4. Links auf „KleinesBoot“, dann „Signing & Capabilities“, dort dein Team wählen. „Game Center“ steht dort schon.
 5. Oben ein iPhone auswählen und auf ▶ drücken.
 
-Beim Ausprobieren über ▶ siehst du immer Googles Testvideos, und Käufe kosten nichts. Solange deine AdMob-Kennung fehlt, kommen auch die Fenster zur Einwilligung aus Googles Beispiel, auf Englisch und mit einer zusätzlichen Erklärseite. Die weltweite Bestenliste füllt sich erst, wenn du die Listen in App Store Connect angelegt hast (Schritt 6). Zeigt der Kiosk dabei keine Preise, wähle „Product“, „Scheme“, „Edit Scheme“, „Run“, „Options“ und bei „StoreKit Configuration“ die Datei `Produkte.storekit`.
+Beim Ausprobieren über ▶ siehst du immer Googles Testvideos, und Käufe kosten nichts. Solange deine AdMob-Kennung fehlt, kommen auch die Fenster zur Einwilligung aus Googles Beispiel, auf Englisch und mit einer zusätzlichen Erklärseite. Die weltweite Bestenliste füllt sich erst, wenn du sie in App Store Connect angelegt hast (Schritt 6). Zeigt der Kiosk dabei keine Preise, wähle „Product“, „Scheme“, „Edit Scheme“, „Run“, „Options“ und bei „StoreKit Configuration“ die Datei `Produkte.storekit`.
 
 ## 6. App in App Store Connect anlegen
 
@@ -54,7 +54,7 @@ Danach ausfüllen:
 |---|---|
 | App-Informationen | Kategorie Spiele, dazu „Gelegenheitsspiele“ und „Simulation“ |
 | Inhaltsrechte | Ja, die App enthält Inhalte Dritter (freie Schriften, Werbung), und du hast die nötigen Rechte |
-| Bestenlisten | siehe unten bei „Bestenlisten“ |
+| Bestenliste | siehe unten bei „Bestenliste“ |
 | Preis | Kostenlos |
 | Verfügbarkeit | Deutschland, Österreich, Schweiz. Das Spiel gibt es nur auf Deutsch, und andere Länder haben eigene Regeln |
 | Texte und Bilder | aus STORE-TEXTE.md und dem Ordner `laden` |
@@ -70,7 +70,7 @@ Bei allen Fragen „Nein“ oder „Keine“, mit zwei Ausnahmen, Werbung und We
 - Lootboxen: Nein. Es gibt keine Zufallsinhalte für Geld.
 - Glücksspiel, auch simuliertes: Nein. Hafenbank und Sonntagsmarkt sind Spielgeld ohne Einsatz.
 - Nutzerinhalte, Nachrichten, soziale Medien, freier Internetzugang: Nein
-- Wettbewerbe: „Selten“. Apple meint damit auch Ranglisten. Hier sind sie freiwillig, ohne Preise und Belohnung und nur ein kleiner Teil des Spiels. Das ist meine Einschätzung, Apple nennt keine feste Grenze. Mit „Häufig“ käme 13+ heraus.
+- Wettbewerbe: „Selten“. Apple meint damit auch Ranglisten. Hier ist sie freiwillig, ohne Preise und Belohnung und nur ein kleiner Teil des Spiels. Das ist meine Einschätzung, Apple nennt keine feste Grenze. Mit „Häufig“ käme 13+ heraus.
 - Speziell für Kinder: Nein. In der Kategorie „Für Kinder“ wären diese Werbevideos nicht erlaubt.
 
 Danach sollte 4+ herauskommen. Das Spiel fordert bei Google nur Werbung an, die für alle geeignet ist.
@@ -89,7 +89,7 @@ Danach sollte 4+ herauskommen. Das Spiel fordert bei Google nur Werbung an, die 
 | Leistungsdaten | Werbung Dritter, eigene Werbung, Analyse, App-Funktion | Nein | Nein |
 | Andere Diagnosedaten | Werbung Dritter, eigene Werbung, Analyse | Nein | Nein |
 
-Für die Bestenlisten kommt eine Zeile dazu. Apple schreibt, dass du nicht angeben musst, was Apple selbst erfasst, nennt Game Center dabei aber nicht. Weil du die Ranglisten in App Store Connect einsehen kannst, ist die vorsichtige Antwort besser:
+Für die Bestenliste kommt eine Zeile dazu. Apple schreibt, dass du nicht angeben musst, was Apple selbst erfasst, nennt Game Center dabei aber nicht. Weil du die Rangliste in App Store Connect einsehen kannst, ist die vorsichtige Antwort besser:
 
 | Datenart | Zwecke | Mit der Person verknüpft | Tracking |
 |---|---|---|---|
@@ -97,13 +97,13 @@ Für die Bestenlisten kommt eine Zeile dazu. Apple schreibt, dass du nicht angeb
 
 Die erste Tabelle gilt für die eingebauten Fassungen (Mobile Ads 13.13.0, User Messaging Platform 3.1.0). Bringst du sie später auf einen neuen Stand, vergleich die Tabelle mit dem Datenschutzbericht, den Xcode aus dem Archiv erstellt.
 
-### Bestenlisten
+### Bestenliste
 
-Links in der App auf „Game Center“, dann viermal eine **klassische** Bestenliste anlegen, keine wiederkehrende. „Heute“ und „Diese Woche“ rechnet Apple bei klassischen Listen selbst aus. Kennungen, Namen und Grenzen stehen in STORE-TEXTE.md. Die Kennungen müssen genau stimmen und lassen sich später nicht mehr ändern.
+Links in der App auf „Game Center“, dann eine **klassische** Bestenliste anlegen, keine wiederkehrende. Kennung, Name und Grenzen stehen in STORE-TEXTE.md. Die Kennung muss genau stimmen und lässt sich später nicht mehr ändern.
 
-Setz bei der Version 1.0 außerdem das Häkchen bei „Game Center“. Die Listen gehen [zusammen mit der ersten Fassung](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-game-center-components) zur Prüfung.
+Setz bei der Version 1.0 außerdem das Häkchen bei „Game Center“. Die Liste geht [zusammen mit der ersten Fassung](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-game-center-components) zur Prüfung.
 
-Steht einmal ein geschummelter Wert in einer Liste, kannst du ihn in App Store Connect [entfernen oder den Spieler sperren](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-scores-and-players).
+Steht einmal ein geschummelter Wert in der Liste, kannst du ihn in App Store Connect [entfernen oder den Spieler sperren](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-scores-and-players).
 
 ### Käufe
 
@@ -123,12 +123,12 @@ Prüf auf dem iPhone:
 - [ ] Nach „Nicht einwilligen“ kommt Apples Frage nicht
 - [ ] Ein Kauf klappt, und nach dem Löschen und Neuladen der App holt „Käufe wiederherstellen“ ihn zurück
 - [ ] Im Logbuch unter „Einstellungen“ stehen Impressum und Datenschutz mit deinen Angaben
-- [ ] Im Logbuch unter „Bestenliste“ klappt „Mitmachen“, und nach einer Fahrt des Tages stehst du in der Liste
+- [ ] Im Logbuch unter „Bestenliste“ klappt „Mitmachen“, und nach der nächsten Fahrt siehst du deinen Platz
 - [ ] Im Flugmodus läuft alles außer Videos, Käufen und der weltweiten Bestenliste
 
 ## 8. Einreichen
 
-Bei der Version 1.0 die hochgeladene Fassung, die drei Käufe und die vier Bestenlisten auswählen, dann „Zur Prüfung hinzufügen“ und abschicken.
+Bei der Version 1.0 die hochgeladene Fassung, die drei Käufe und die Bestenliste auswählen, dann „Zur Prüfung hinzufügen“ und abschicken.
 
 ## 9. Sobald die App im Store steht
 

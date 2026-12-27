@@ -16,8 +16,8 @@
     preis: id => preise[id] || '',
     laden, wahl: () => ruf('wahl'), seite: name => ruf('seite', { name }),
     rang: {
-      stand: () => ruf('rangstand'), mit: an => ruf('rangmit', { an }), melde: werte => ruf('rangmelde', { werte }),
-      hole: (liste, zeit, freunde) => ruf('ranghole', { liste, zeit, freunde }), auf: liste => ruf('rangauf', { liste })
+      stand: () => ruf('rangstand'), mit: an => ruf('rangmit', { an }), melde: punkte => ruf('rangmelde', { punkte }),
+      hole: freunde => ruf('ranghole', { freunde }), auf: () => ruf('rangauf')
     }
   };
   laden().catch(() => { });
