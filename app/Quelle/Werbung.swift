@@ -80,6 +80,9 @@ final class Werbung: NSObject {
     /// Holt einmal je App-Start die Einwilligung ab. Ohne Netz zählt die letzte Entscheidung.
     private func erlaubt(von vc: UIViewController, weiter: () -> Bool) async -> Bool {
         let info = ConsentInformation.shared
+        #if DEBUG
+        if !gefragt, ProcessInfo.processInfo.environment["KB_NEU"] != nil { info.reset() }
+        #endif
         if !gefragt {
             do {
                 try await info.requestConsentInfoUpdate(with: Self.anfrage())
@@ -123,15 +126,31 @@ final class Werbung: NSObject {
 
     /// Einwilligung noch einmal ansehen oder widerrufen
     func wahl(von vc: UIViewController) async {
+        guard !laeuft else { return }
+        laeuft = true
+        let blatt = Warteblatt(auf: vc.view, text: "Einen Moment")
+        var offen = true
+        blatt.beiAbbruch = { [weak blatt] in offen = false; blatt?.removeFromSuperview() }
+        defer { laeuft = false; blatt.removeFromSuperview() }
         do {
             try await ConsentInformation.shared.requestConsentInfoUpdate(with: Self.anfrage())
             if ConsentInformation.shared.privacyOptionsRequirementStatus == .required {
-                try await ConsentForm.presentPrivacyOptionsForm(from: vc)
-                gefragt = true
-            } else {
+                // Google lädt das Fenster erst nach der Abfrage oben. Bis es da ist, meldet jeder Versuch einen Fehler.
+                for rest in stride(from: 14, through: 0, by: -1) where offen {
+                    do {
+                        try await ConsentForm.presentPrivacyOptionsForm(from: vc)
+                        gefragt = true
+                        return
+                    } catch {
+                        buch.error("Einwilligung ändern, noch \(rest) Versuche: \(String(reflecting: error), privacy: .public)")
+                        if rest == 0 { throw error }
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    }
+                }
+            } else if offen {
                 melde("Hier ist keine Einwilligung nötig", "In deinem Land fragt die App nicht danach. Ob Werbung dich verfolgen darf, entscheidest du in den iOS-Einstellungen unter „Datenschutz & Sicherheit“, „Tracking“.", vc)
             }
-        } catch { melde("Das hat nicht geklappt", "Dafür brauchst du Internet. Versuch es später noch einmal.", vc) }
+        } catch { if offen { melde("Das hat nicht geklappt", "Dafür brauchst du Internet. Versuch es später noch einmal.", vc) } }
     }
 
     private func melde(_ titel: String, _ text: String, _ vc: UIViewController) {
@@ -155,7 +174,7 @@ extension Werbung: FullScreenContentDelegate {
 private final class Warteblatt: UIView {
     var beiAbbruch: () -> Void = {}
 
-    init(auf v: UIView) {
+    init(auf v: UIView, text wort: String = "Das Video wird geladen") {
         super.init(frame: v.bounds)
         autoresizingMask = [.flexibleWidth, .flexibleHeight]
         backgroundColor = UIColor(named: "Tinte")?.withAlphaComponent(0.72)
@@ -163,7 +182,7 @@ private final class Warteblatt: UIView {
         rad.color = .white
         rad.startAnimating()
         let text = UILabel()
-        text.text = "Das Video wird geladen"
+        text.text = wort
         text.textColor = .white
         text.font = .preferredFont(forTextStyle: .headline)
         var c = UIButton.Configuration.filled()

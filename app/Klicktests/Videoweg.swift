@@ -49,36 +49,74 @@ final class Videoweg: XCTestCase {
         while Date() < ende, !L.contains(where: \.exists) { sleep(1) }
     }
 
+    /// Google zeigt sein Fenster als Webseite. Gesucht wird nach der genauen Beschriftung.
+    private func google(_ namen: [String]) -> XCUIElement {
+        app.webViews.buttons.matching(NSPredicate(format: "label IN %@", namen)).firstMatch
+    }
+
+    private var frage: XCUIElement { dialoge.alerts.firstMatch }
+    private var laedt: XCUIElement { app.staticTexts["Das Video wird geladen"] }
+
+    /// Ein laufendes Video liegt über allem: Der Ladehinweis ist weg, und das Spiel hat sich nicht zurückgemeldet
+    private func pruefeVideo(_ name: String) {
+        let ende = Date().addingTimeInterval(110)
+        while Date() < ende, laedt.exists { sleep(1) }
+        sleep(4)
+        bild(name)
+        XCTAssertFalse(laedt.exists, "Das Video lädt nach fast zwei Minuten noch")
+        XCTAssertFalse(keinVideo.exists, "Es kam kein Video")
+        sleep(10)
+        bild(name + " später")
+    }
+
     func testVideoOhneEinwilligungspflicht() throws {
-        try starte(["KB_GEDULD": "90"])
+        try starte(["KB_NEU": "1", "KB_GEDULD": "90"])
         bild("Karte")
         knopf("Rückenwind").tap()
         knopf("Wind holen").tap()
-        let frage = dialoge.alerts.firstMatch
-        warte(90, auf: [frage, keinVideo])
+        // Zu Googles Test-Kennung gehört eine eigene Erklärseite vor Apples Frage. Für die echte App wird keine angelegt.
+        let weiter = google(["Continue", "Weiter"])
+        warte(90, auf: [frage, keinVideo, weiter])
+        if weiter.exists, !frage.exists {
+            bild("Googles Erklärung")
+            weiter.tap()
+            warte(60, auf: [frage, keinVideo])
+        }
         bild("Apple-Frage")
         XCTAssertTrue(frage.exists, "Apples Frage zum Verfolgen kam nicht")
         frage.buttons.element(boundBy: 1).tap()
-        // Ein laufendes Video liegt über allem: Der Ladehinweis ist weg, und das Spiel hat sich nicht zurückgemeldet
-        let laedt = app.staticTexts["Das Video wird geladen"]
-        let ende = Date().addingTimeInterval(110)
-        while Date() < ende, laedt.exists { sleep(1) }
-        sleep(3)
-        bild("Video")
-        XCTAssertFalse(laedt.exists, "Das Video lädt nach fast zwei Minuten noch")
-        XCTAssertFalse(keinVideo.exists, "Es kam kein Video")
-        sleep(12)
-        bild("Video später")
+        pruefeVideo("Video")
     }
 
-    func testEinwilligungInEuropa() throws {
-        try starte(["KB_EWR": "1", "KB_GEDULD": "90"])
+    /// Läuft vor dem Test darüber, Apples Frage ist also noch offen. Wer ablehnt, darf sie trotzdem nicht sehen.
+    func testEuropaAblehnen() throws {
+        try starte(["KB_NEU": "1", "KB_EWR": "1", "KB_GEDULD": "90"])
         knopf("Rückenwind").tap()
         knopf("Wind holen").tap()
-        let ja = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'einwillig' OR label CONTAINS[c] 'consent' OR label CONTAINS[c] 'zustimm'")).firstMatch
-        warte(120, auf: [ja, keinVideo])
+        let nein = google(["Do not consent", "Nicht einwilligen"])
+        warte(120, auf: [nein, keinVideo, frage])
         bild("Einwilligung")
-        XCTAssertTrue(ja.exists, "Googles Einwilligungsfenster kam nicht")
+        XCTAssertTrue(nein.exists, "Googles Einwilligungsfenster kam nicht")
+        XCTAssertFalse(frage.exists, "Apples Frage kam vor der Einwilligung")
+        nein.tap()
+        let ende = Date().addingTimeInterval(60)
+        while Date() < ende, !keinVideo.exists, !frage.exists { sleep(1) }
+        bild("Nach dem Ablehnen")
+        XCTAssertFalse(nein.exists, "Das Einwilligungsfenster ging nicht zu")
+        XCTAssertFalse(frage.exists, "Apples Frage kam trotz Ablehnung")
+    }
+
+    func testEuropaEinwilligungAendern() throws {
+        try starte(["KB_EWR": "1"])
+        knopf("Logbuch").tap()
+        knopf("Einstellungen").tap()
+        let aendern = knopf("Einwilligung für Videos")
+        if !aendern.isHittable { app.swipeUp() }
+        aendern.tap()
+        let nein = google(["Do not consent", "Nicht einwilligen"])
+        warte(90, auf: [nein, app.alerts.firstMatch])
+        bild("Einwilligung ändern")
+        XCTAssertTrue(nein.exists, "Die Einwilligung ließ sich nicht noch einmal öffnen")
     }
 
     func testEinstellungen() throws {
