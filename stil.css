@@ -190,3 +190,9 @@ input[type=search],#inselname{font:700 18px "Alegreya Sans",system-ui,sans-serif
 @media(max-width:480px){.bald li{gap:9px;padding:8px 10px}.bald .ding{width:36px;height:36px}.stand li{grid-template-columns:52px minmax(0,1fr) auto;gap:9px;padding:8px 9px}.stand canvas{width:52px;height:50px}.jahr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jahr li{padding:6px 7px 8px}.jahr b{font-size:14px}}
 #zettel #kauf.breit{grid-column:1/-1;margin-top:8px}.bankkopf .reihe button{min-height:46px;padding:6px 15px;font-size:17px;margin:0}.bankkopf .reihe{gap:8px}
 @media(min-width:700px){.jahr{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* Nur in der App: Das Bild füllt den ganzen Schirm, Knöpfe halten Abstand zu Kamera und unterem Rand */
+.app{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
+.app body{position:fixed;inset:var(--so) 0 var(--su);height:auto;overflow:visible}
+.app #see,.app #plan,.app #decke{inset:auto 0;top:calc(-1*var(--so));height:calc(100% + var(--so) + var(--su))}
+.app #insel footer{bottom:calc(-1*var(--su));padding-bottom:calc(12px + var(--su))}

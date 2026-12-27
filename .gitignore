@@ -1,0 +1,6 @@
+app/bau/
+app/pakete/
+app/*.xcresult
+app/*.xcarchive
+xcuserdata/
+.DS_Store

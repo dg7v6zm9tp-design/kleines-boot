@@ -1,15 +1,75 @@
-name: App bauen
+# Baut die iPhone-App auf einem Mac bei GitHub und prüft sie im Simulator. Startet von Hand unter "Actions".
+name: App prüfen
 on:
   workflow_dispatch:
   push:
     branches: [app-bau]
 permissions:
   contents: read
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  pruefen:
     runs-on: macos-26
-    timeout-minutes: 10
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
     steps:
-      - run: |
-          sw_vers; ls -d /Applications/Xcode*; xcodebuild -version
-          xcrun simctl list runtimes; xcrun simctl list devices available | head -40
+      - uses: actions/checkout@v4
+      - name: Umgebung
+        run: |
+          xcodebuild -version
+          plutil -lint Info.plist Quelle/PrivacyInfo.xcprivacy KleinesBoot.xcodeproj/project.pbxproj
+          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -20
+      - name: Pakete holen
+        run: xcodebuild -resolvePackageDependencies -project KleinesBoot.xcodeproj -scheme KleinesBoot -clonedSourcePackagesDirPath pakete | tail -15
+      - name: Bauen für den Simulator
+        run: |
+          set -o pipefail
+          GERAET=$(xcrun simctl list devices available | grep -oE "iPhone 1[67] Pro \([0-9A-F-]{36}\)" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "GERAET=$GERAET" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "id=$GERAET" -derivedDataPath bau -clonedSourcePackagesDirPath pakete CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|TEST BUILD" | sort -u | head -60
+      - name: Prüfungen in der App
+        if: always()
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "id=$GERAET" -derivedDataPath bau -clonedSourcePackagesDirPath pakete -only-testing:Tests -resultBundlePath tests.xcresult 2>&1 | grep -E "Test Case|error|skipped|Executed|FAILED|SUCCEEDED" | head -60
+      - name: Klicktests
+        if: always()
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "id=$GERAET" -derivedDataPath bau -clonedSourcePackagesDirPath pakete -only-testing:Klicktests -resultBundlePath klicks.xcresult 2>&1 | grep -E "Test Case|error|Executed|FAILED|SUCCEEDED" | head -60
+      - name: Bilder und Datenschutz-Manifeste
+        if: always()
+        run: |
+          mkdir -p bilder manifeste
+          xcrun xcresulttool export attachments --path klicks.xcresult --output-path bilder || true
+          i=0; find pakete bau/Build/Products -name PrivacyInfo.xcprivacy | grep -iE "google|usermess|KleinesBoot.app" | while read -r f; do i=$((i+1)); cp "$f" "manifeste/$i.plist"; echo "$i $f"; done
+      - name: Fassung für den App Store
+        if: always()
+        run: |
+          bau() { xcodebuild archive -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "generic/platform=iOS" -archivePath "$1" -clonedSourcePackagesDirPath pakete CODE_SIGNING_ALLOWED=NO > "$1.log" 2>&1; }
+          cp ../recht/angaben.json angaben.sicher
+          echo "Ohne Angaben muss der Bau scheitern:"
+          printf '{"name":"","land":"Deutschland"}' > ../recht/angaben.json
+          if bau leer; then echo "::error::Bau ohne Angaben ging durch"; exit 1; fi
+          grep -E "angaben.json.*error:" leer.log | sort -u
+          echo "Mit Angaben muss er gelingen:"
+          printf '{"name":"Probe","strasse":"Weg 1","plz_ort":"00000 Ort","land":"Deutschland","email":"probe@example.org","admob_app_id":"ca-app-pub-1234567890123456~1234567890","admob_video_id":"ca-app-pub-1234567890123456/1234567890"}' > ../recht/angaben.json
+          bau voll || { grep -E "error:" voll.log | sort -u | head -20; exit 1; }
+          cp angaben.sicher ../recht/angaben.json
+          APP=voll.xcarchive/Products/Applications/KleinesBoot.app
+          plutil -p "$APP/Info.plist" | grep -vE "SKAdNetworkIdentifier|=> \{|^ +\}"
+          ls "$APP" "$APP/web"; du -sh "$APP"
+          grep -E "warning:" voll.log | sort -u | head -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ergebnis
+          path: |
+            app/bilder
+            app/manifeste
+            app/*.log
+          retention-days: 5

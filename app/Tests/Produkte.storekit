@@ -1,0 +1,62 @@
+{
+  "identifier": "4B4F4F54",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "66000001",
+      "localizations": [
+        {
+          "description": "Alle Belohnungen sofort, ganz ohne Video",
+          "displayName": "Ohne Videos",
+          "locale": "de"
+        }
+      ],
+      "productID": "kleinesboot.werbefrei",
+      "referenceName": "Ohne Videos",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "66000002",
+      "localizations": [
+        {
+          "description": "Schmuck für Boot, Insel und Hafen",
+          "displayName": "Winterhafen",
+          "locale": "de"
+        }
+      ],
+      "productID": "kleinesboot.winter",
+      "referenceName": "Winterhafen",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "66000003",
+      "localizations": [
+        {
+          "description": "Schmuck für Boot, Insel und Hafen",
+          "displayName": "Laternenfest",
+          "locale": "de"
+        }
+      ],
+      "productID": "kleinesboot.laternen",
+      "referenceName": "Laternenfest",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "de",
+    "_storefront": "DEU",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
