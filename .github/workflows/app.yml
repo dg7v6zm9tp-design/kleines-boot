@@ -20,10 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         test: [Tests, Klicktests]
-    runs-on: macos-15
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app
-    timeout-minutes: 35
+    runs-on: macos-26-intel
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Simulator starten
@@ -42,7 +40,7 @@ jobs:
         timeout-minutes: 10
         run: xcrun simctl bootstatus "$GERAET" | tail -3
       - name: Prüfen
-        timeout-minutes: 12
+        timeout-minutes: 22
         run: |
           set -o pipefail
           xcodebuild test-without-building $XB -destination "id=$GERAET" -derivedDataPath bau -only-testing:${{ matrix.test }} -resultBundlePath lauf.xcresult 2>&1 | tee lauf.log | grep --line-buffered -E "Test Case|error:|Kauf |skipped|Executed|FAILED|SUCCEEDED"
