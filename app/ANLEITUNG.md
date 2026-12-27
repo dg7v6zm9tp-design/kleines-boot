@@ -46,7 +46,7 @@ Beim Ausprobieren über ▶ siehst du immer Googles Testvideos, und Käufe koste
 
 ## 6. App in App Store Connect anlegen
 
-„Apps“, „+“, „Neue App“: iOS, Name „Kleines Boot“, Sprache Deutsch, Bundle-ID `io.github.dg7v6zm9tp-design.kleinesboot`, SKU `kleinesboot`. Die Bundle-ID steht in der Liste, sobald du in Xcode dein Team gewählt hast. Ist der Name schon vergeben, nimm einen Zusatz wie „Kleines Boot: Seekarte“.
+„Apps“, „+“, „Neue App“: iOS, Name „Kleines Boot“, Sprache Deutsch, Bundle-ID `io.github.dg7v6zm9tp-design.kleines-boot`, SKU `kleinesboot`. Die Bundle-ID steht in der Liste, sobald du in Xcode dein Team gewählt hast. Ist der Name schon vergeben, nimm einen Zusatz wie „Kleines Boot: Seekarte“.
 
 Danach ausfüllen:
 
