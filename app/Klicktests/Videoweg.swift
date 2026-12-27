@@ -19,7 +19,7 @@ final class Videoweg: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launchEnvironment = ["KB_STAND": try String(contentsOf: u, encoding: .utf8)].merging(mehr) { $1 }
         app.launch()
-        knopf("Ablegen").tap()
+        knopf("Weiter").tap()
         XCTAssertTrue(app.webViews.buttons["Rückenwind"].waitForExistence(timeout: 20))
     }
 

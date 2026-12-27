@@ -12,7 +12,7 @@ Fang mit Schritt 1 und 2 am selben Tag an: Die Prüfung deiner Person und deiner
 
 ## 2. Verträge und Händlerstatus
 
-In [App Store Connect](https://appstoreconnect.apple.com) unter „Geschäftliches“:
+In [App Store Connect](https://appstoreconnect.apple.com) im Bereich für Verträge, Steuern und Bankverbindung („Business“). Die Knöpfe können bei dir etwas anders heißen als hier, Apple und Google benennen sie öfter um.
 
 1. Vertrag für kostenpflichtige Apps annehmen, dazu Bankverbindung und Steuerformulare. Ohne ihn lassen sich Käufe weder testen noch verkaufen.
 2. Händlerstatus nach dem [Digital Services Act](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) angeben. Du entscheidest das selbst. Apple nennt Käufe und Werbung aber ausdrücklich als Zeichen dafür, dass jemand Händler ist. Als Händler stehen deine Adresse, Telefonnummer und E-Mail in der EU auf der Seite der App.
