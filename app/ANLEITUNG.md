@@ -77,7 +77,17 @@ Danach sollte 4+ herauskommen. Das Spiel fordert bei Google nur Werbung an, die 
 
 „Ja, wir erfassen Daten“. Die App selbst sammelt nichts. Die folgenden Angaben kommen von Googles Werbepaket, so wie Google sie im Paket beschreibt:
 
-DATENTABELLE
+| Datenart | Zwecke | Mit der Person verknüpft | Tracking |
+|---|---|---|---|
+| Ungefährer Standort | Werbung Dritter, eigene Werbung, Analyse, App-Funktion | Ja | Nein |
+| Geräte-ID | Werbung Dritter, eigene Werbung, Analyse | Ja | **Ja** |
+| Produktinteraktion | Werbung Dritter, eigene Werbung, Analyse, App-Funktion | Ja | Nein |
+| Werbedaten | Werbung Dritter, eigene Werbung, Analyse | Ja | Nein |
+| Absturzdaten | Analyse | Nein | Nein |
+| Leistungsdaten | Werbung Dritter, eigene Werbung, Analyse, App-Funktion | Nein | Nein |
+| Andere Diagnosedaten | Werbung Dritter, eigene Werbung, Analyse | Nein | Nein |
+
+Das gilt für die eingebauten Fassungen (Mobile Ads 13.13.0, User Messaging Platform 3.1.0). Bringst du sie später auf einen neuen Stand, vergleich die Tabelle mit dem Datenschutzbericht, den Xcode aus dem Archiv erstellt.
 
 ### Käufe
 

@@ -43,7 +43,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -o pipefail
-          xcodebuild test-without-building $XB -destination "id=$GERAET" -derivedDataPath bau -only-testing:${{ matrix.test }} -resultBundlePath lauf.xcresult 2>&1 | tee lauf.log | grep --line-buffered -E "Test Case|error:|skipped|Executed|FAILED|SUCCEEDED"
+          xcodebuild test-without-building $XB -destination "id=$GERAET" -derivedDataPath bau -only-testing:${{ matrix.test }} -resultBundlePath lauf.xcresult 2>&1 | tee lauf.log | grep --line-buffered -E "Test Case|error:|Kauf |skipped|Executed|FAILED|SUCCEEDED"
       - name: Bilder ins Protokoll
         if: always()
         run: |
@@ -53,11 +53,23 @@ jobs:
           for f in pakete/artifacts/*/*/*.xcframework/ios-arm64/*.framework/PrivacyInfo.xcprivacy; do echo "MANIFEST $f"; plutil -convert json -o - "$f"; echo; done
           python3 - <<'PY' || true
           import json, os
+          n = 0
           for t in json.load(open('bilder/manifest.json')):
               for a in t['attachments']:
-                  os.rename('bilder/' + a['exportedFileName'], 'bilder/' + a['suggestedHumanReadableName'].split('_')[0].replace(' ', '-') + '.png')
+                  alt = 'bilder/' + a['exportedFileName']; name = a['suggestedHumanReadableName']; art = os.path.splitext(alt)[1]; n += 1
+                  if art == '.png': os.rename(alt, 'bilder/%02d-%s.png' % (n, name.split('_')[0].replace(' ', '-')))
+                  if art == '.mp4': os.rename(alt, 'bilder/film.mp4')
           PY
-          for f in bilder/*.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "$f.jpg" > /dev/null; echo "BILD $(basename "$f" .png)"; base64 -b 180 -i "$f.jpg"; echo "ENDE"; done
+          cat > /tmp/film.swift <<'SW'
+          import AVFoundation
+          import AppKit
+          let a = AVURLAsset(url: URL(fileURLWithPath: "bilder/film.mp4")), d = CMTimeGetSeconds(a.duration), g = AVAssetImageGenerator(asset: a)
+          g.maximumSize = CGSize(width: 700, height: 700)
+          for i in 0..<10 { if let c = try? g.copyCGImage(at: CMTime(seconds: d * (Double(i) + 0.5) / 10, preferredTimescale: 600), actualTime: nil) { try? NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "bilder/film-\(i)-\(Int(d * (Double(i) + 0.5) / 10))s.png")) } }
+          SW
+          [ -f bilder/film.mp4 ] && xcrun swift /tmp/film.swift || true
+          for f in bilder/*.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "$f.jpg" > /dev/null 2>&1 || continue; echo "BILD $(basename "$f" .png)"; base64 -b 180 -i "$f.jpg"; echo "ENDE"; done
+          for f in $(ls bilder/*.txt 2>/dev/null | tail -1); do head -c 6000 "$f"; done
           tail -40 lauf.log | cut -c1-300
   laden:
     strategy:

@@ -55,7 +55,7 @@ final class SpielVC: UIViewController {
             return nil
         case "preise": return await Laden.shared.preise()
         case "kaeufe": return try await Laden.shared.kaeufe(neu: m["neu"] as? Bool ?? false)
-        case "kaufe": return await Laden.shared.kaufe(m["id"] as? String ?? "").rawValue
+        case "kaufe": return await Laden.shared.kaufe(m["id"] as? String ?? "", in: view.window?.windowScene).rawValue
         case "video": return await Werbung.shared.zeige(von: self).rawValue
         case "wahl":
             await Werbung.shared.wahl(von: self)

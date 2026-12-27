@@ -19,13 +19,19 @@ final class Videoweg: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launchEnvironment = ["KB_STAND": try String(contentsOf: u, encoding: .utf8)].merging(mehr) { $1 }
         app.launch()
-        knopf("Weiter").tap()
-        XCTAssertTrue(app.webViews.buttons["Rückenwind"].waitForExistence(timeout: 20))
+        let weiter = knopf("Weiter"), wind = app.webViews.buttons["Rückenwind"]
+        // Der Simulator zeichnet auf den Prüfrechnern sehr langsam: Geduld, und notfalls noch einmal tippen
+        for _ in 0..<4 where !wind.exists {
+            if weiter.exists && weiter.isHittable { weiter.tap() }
+            _ = wind.waitForExistence(timeout: 30)
+        }
+        if !wind.exists { bild("hängt") }
+        XCTAssertTrue(wind.exists)
     }
 
     private func knopf(_ name: String) -> XCUIElement {
         let k = app.webViews.buttons[name].firstMatch
-        XCTAssertTrue(k.waitForExistence(timeout: 20), name)
+        XCTAssertTrue(k.waitForExistence(timeout: 60), name)
         return k
     }
 

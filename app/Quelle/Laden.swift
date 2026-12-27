@@ -1,4 +1,6 @@
+import OSLog
 import StoreKit
+import UIKit
 
 /// Die drei einmaligen Käufe. Was dem Konto gehört, weiß allein der App Store.
 @MainActor
@@ -29,20 +31,28 @@ final class Laden {
         return waren.mapValues { $0.displayPrice }
     }
 
-    func kaufe(_ id: String) async -> Ausgang {
+    func kaufe(_ id: String, in szene: UIWindowScene?) async -> Ausgang {
         await hole()
         guard let ware = waren[id] else { return .fehler }
         do {
-            switch try await ware.purchase() {
+            let ergebnis: Product.PurchaseResult
+            if #available(iOS 17, *), let szene { ergebnis = try await ware.purchase(confirmIn: szene) } else { ergebnis = try await ware.purchase() }
+            switch ergebnis {
             case .success(.verified(let t)):
                 await t.finish()
                 return .ja
-            case .success: return .fehler
+            case .success(.unverified(_, let grund)): return await doch(id, grund)
             case .pending: return .wartet
             case .userCancelled: return .nein
             @unknown default: return .fehler
             }
-        } catch { return .fehler }
+        } catch StoreKitError.userCancelled { return .nein } catch { return await doch(id, error) }
+    }
+
+    /// Reißt die Verbindung kurz vor Schluss ab, kann der Kauf trotzdem gelungen sein. Dann zählt, was der Store sagt.
+    private func doch(_ id: String, _ grund: Error) async -> Ausgang {
+        Logger().error("Kauf \(id, privacy: .public): \(String(reflecting: grund), privacy: .public)")
+        return (try? await kaeufe(neu: false))?.contains(id) == true ? .ja : .fehler
     }
 
     /// neu: Der Mensch hat „Käufe wiederherstellen“ getippt. Nur dann darf der Store nach der Anmeldung fragen.
