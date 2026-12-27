@@ -11,8 +11,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pruefen:
-    runs-on: macos-26
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26-intel, macos-26, xcode-27]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: app
@@ -67,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ergebnis
+          name: ergebnis-${{ matrix.mac }}
           path: |
             app/bilder
             app/manifeste
