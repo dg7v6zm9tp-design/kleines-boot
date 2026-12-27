@@ -19,8 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [Tests, Klicktests/Videoweg/testVideoOhneEinwilligungspflicht, Klicktests/Videoweg/testEinwilligungInEuropa, Klicktests/Videoweg/testEinstellungen]
-    runs-on: macos-26-intel
+        test: [Tests, Klicktests]
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +31,7 @@ jobs:
           plutil -lint Info.plist Quelle/PrivacyInfo.xcprivacy KleinesBoot.xcodeproj/project.pbxproj
           # iOS 26.2: Apples simulierter Laden für Käufe ist in den Simulatoren danach gestört
           xcrun simctl list runtimes | grep iOS
-          GERAET=$(xcrun simctl list devices available | sed -n '/-- iOS 26.2 --/,/-- iOS 26.4/p' | grep -E "iPhone 17 Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          GERAET=$(xcrun simctl list devices available | awk '/^-- /{an = /iOS 26\.2/} an' | grep -E "iPhone 17 Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
           echo "GERAET=$GERAET" >> "$GITHUB_ENV"
           xcrun simctl boot "$GERAET"
       - name: Bauen
