@@ -16,3 +16,9 @@ Es gibt drei Plätze für Spielstände. Sie liegen im Browser auf deinem Gerät.
 Einfaches HTML, CSS und JavaScript ohne Bauschritt. Zum Ausprobieren auf dem eigenen Rechner reicht `python3 -m http.server`, dann `http://localhost:8000` öffnen.
 
 Die Schriften Alegreya Sans und Caprasimo stehen unter der SIL Open Font License, die Lizenztexte liegen im Ordner `schrift`.
+
+## iPhone und iPad
+
+Im Ordner `app` liegt das Xcode-Projekt für den App Store. Es nimmt beim Bauen das Spiel aus diesem Hauptordner mit. Der Weg in den Store steht Schritt für Schritt in [app/ANLEITUNG.md](app/ANLEITUNG.md). Die eigenen Angaben für Impressum, Datenschutz und Werbung gehören nur in [recht/angaben.json](recht/angaben.json).
+
+Unter „Actions“ lässt sich die App auf einem Mac bei GitHub bauen und prüfen.

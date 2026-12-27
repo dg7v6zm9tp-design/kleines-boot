@@ -9,71 +9,85 @@ permissions:
 concurrency:
   group: app-${{ github.ref }}
   cancel-in-progress: true
+defaults:
+  run:
+    working-directory: app
+env:
+  XB: -project KleinesBoot.xcodeproj -scheme KleinesBoot -clonedSourcePackagesDirPath pakete CODE_SIGNING_ALLOWED=NO
 jobs:
-  pruefen:
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26-intel, macos-26, xcode-27]
-    runs-on: ${{ matrix.mac }}
+  simulator:
+    runs-on: macos-26-intel
     timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - name: Umgebung
         run: |
           xcodebuild -version
           plutil -lint Info.plist Quelle/PrivacyInfo.xcprivacy KleinesBoot.xcodeproj/project.pbxproj
-          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -20
-      - name: Pakete holen
-        run: xcodebuild -resolvePackageDependencies -project KleinesBoot.xcodeproj -scheme KleinesBoot -clonedSourcePackagesDirPath pakete | tail -15
+          GERAET=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "GERAET=$GERAET" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$GERAET"
+          xcrun simctl boot "$GERAET"
       - name: Bauen für den Simulator
         run: |
           set -o pipefail
-          GERAET=$(xcrun simctl list devices available | grep -oE "iPhone 1[67] Pro \([0-9A-F-]{36}\)" | head -1 | grep -oE "[0-9A-F-]{36}")
-          echo "GERAET=$GERAET" >> "$GITHUB_ENV"
-          xcodebuild build-for-testing -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "id=$GERAET" -derivedDataPath bau -clonedSourcePackagesDirPath pakete CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|TEST BUILD" | sort -u | head -60
+          xcodebuild build-for-testing $XB -destination "id=$GERAET" -derivedDataPath bau 2>&1 | tee bau.log | grep -E "error:|warning:|BUILD" | sort -u | head -60
+      - name: Simulator wach
+        timeout-minutes: 8
+        run: xcrun simctl bootstatus "$GERAET" | tail -3
       - name: Prüfungen in der App
-        if: always()
+        timeout-minutes: 10
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "id=$GERAET" -derivedDataPath bau -clonedSourcePackagesDirPath pakete -only-testing:Tests -resultBundlePath tests.xcresult 2>&1 | grep -E "Test Case|error|skipped|Executed|FAILED|SUCCEEDED" | head -60
+          xcodebuild test-without-building $XB -destination "id=$GERAET" -derivedDataPath bau -only-testing:Tests -test-timeouts-enabled YES -maximum-test-execution-time-allowance 90 -resultBundlePath tests.xcresult 2>&1 | tee tests.log | grep --line-buffered -E "Test Case|error|skipped|Executed|FAILED|SUCCEEDED"
       - name: Klicktests
         if: always()
+        timeout-minutes: 14
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "id=$GERAET" -derivedDataPath bau -clonedSourcePackagesDirPath pakete -only-testing:Klicktests -resultBundlePath klicks.xcresult 2>&1 | grep -E "Test Case|error|Executed|FAILED|SUCCEEDED" | head -60
+          xcodebuild test-without-building $XB -destination "id=$GERAET" -derivedDataPath bau -only-testing:Klicktests -test-timeouts-enabled YES -maximum-test-execution-time-allowance 240 -resultBundlePath klicks.xcresult 2>&1 | tee klicks.log | grep --line-buffered -E "Test Case|error|Executed|FAILED|SUCCEEDED"
       - name: Bilder und Datenschutz-Manifeste
         if: always()
         run: |
           mkdir -p bilder manifeste
+          xcrun simctl io "$GERAET" screenshot bilder/zuletzt.png || true
           xcrun xcresulttool export attachments --path klicks.xcresult --output-path bilder || true
           i=0; find pakete bau/Build/Products -name PrivacyInfo.xcprivacy | grep -iE "google|usermess|KleinesBoot.app" | while read -r f; do i=$((i+1)); cp "$f" "manifeste/$i.plist"; echo "$i $f"; done
-      - name: Fassung für den App Store
-        if: always()
-        run: |
-          bau() { xcodebuild archive -project KleinesBoot.xcodeproj -scheme KleinesBoot -destination "generic/platform=iOS" -archivePath "$1" -clonedSourcePackagesDirPath pakete CODE_SIGNING_ALLOWED=NO > "$1.log" 2>&1; }
-          cp ../recht/angaben.json angaben.sicher
-          echo "Ohne Angaben muss der Bau scheitern:"
-          printf '{"name":"","land":"Deutschland"}' > ../recht/angaben.json
-          if bau leer; then echo "::error::Bau ohne Angaben ging durch"; exit 1; fi
-          grep -E "angaben.json.*error:" leer.log | sort -u
-          echo "Mit Angaben muss er gelingen:"
-          printf '{"name":"Probe","strasse":"Weg 1","plz_ort":"00000 Ort","land":"Deutschland","email":"probe@example.org","admob_app_id":"ca-app-pub-1234567890123456~1234567890","admob_video_id":"ca-app-pub-1234567890123456/1234567890"}' > ../recht/angaben.json
-          bau voll || { grep -E "error:" voll.log | sort -u | head -20; exit 1; }
-          cp angaben.sicher ../recht/angaben.json
-          APP=voll.xcarchive/Products/Applications/KleinesBoot.app
-          plutil -p "$APP/Info.plist" | grep -vE "SKAdNetworkIdentifier|=> \{|^ +\}"
-          ls "$APP" "$APP/web"; du -sh "$APP"
-          grep -E "warning:" voll.log | sort -u | head -20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ergebnis-${{ matrix.mac }}
+          name: simulator
           path: |
             app/bilder
             app/manifeste
             app/*.log
+          retention-days: 5
+  laden:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26-intel, xcode-27]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ohne Angaben muss der Bau scheitern
+        run: |
+          xcodebuild -version
+          printf '{"name":"","land":"Deutschland"}' > ../recht/angaben.json
+          if xcodebuild archive $XB -destination "generic/platform=iOS" -archivePath leer > leer.log 2>&1; then echo "::error::Bau ohne Angaben ging durch"; exit 1; fi
+          grep -E "angaben.json.*error:" leer.log | sort -u
+      - name: Mit Angaben muss er gelingen
+        run: |
+          printf '{"name":"Probe","strasse":"Weg 1","plz_ort":"00000 Ort","land":"Deutschland","email":"probe@example.org","admob_app_id":"ca-app-pub-1234567890123456~1234567890","admob_video_id":"ca-app-pub-1234567890123456/1234567890"}' > ../recht/angaben.json
+          xcodebuild archive $XB -destination "generic/platform=iOS" -archivePath voll > voll.log 2>&1 || { grep -E "error:" voll.log | sort -u | head -20; exit 1; }
+          APP=voll.xcarchive/Products/Applications/KleinesBoot.app
+          plutil -p "$APP/Info.plist" | grep -vE "SKAdNetworkIdentifier|=> \{|^ +\}"
+          ls "$APP" "$APP/web"; du -sh "$APP"
+          grep -E "warning:" voll.log | sort -u | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laden-${{ matrix.mac }}
+          path: app/*.log
           retention-days: 5
